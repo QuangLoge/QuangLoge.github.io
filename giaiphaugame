@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIXEL ANATOMY LAB — HYPER BODY (50 NHIỆM VỤ)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Chakra Petch"', 'monospace'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            bg: '#090c12',
+            panel: '#101622',
+            panel2: '#0c111b',
+            line: '#23314a',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #090c12;
+      --panel: #101622;
+      --line: #23314a;
+      --cyan: #22d3ee;
+      --green: #4ade80;
+      --rose: #fb7185;
+      --amber: #fbbf24;
+      --purple: #c084fc;
+      --orange: #fb923c;
+      --blue: #60a5fa;
+      --teal: #2dd4bf;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: #e2e8f0;
+      font-family: 'Chakra Petch', monospace;
+      overflow-x: hidden;
+    }
+
+    /* Pixel Grid Background */
+    .lab-bg {
+      background-image:
+        linear-gradient(rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090c12; }
+    ::-webkit-scrollbar-thumb { background: #23314a; }
+    ::-webkit-scrollbar-thumb:hover { background: #22d3ee; }
+
+    /* Retro Pixel Panel */
+    .pixel-panel {
+      background: #101622;
+      border: 1px solid #23314a;
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .pixel-btn {
+      font-family: 'Chakra Petch', monospace;
+      border: 1px solid #2a3b59;
+      background: #131b2b;
+      transition: all 0.12s ease;
+      cursor: pointer;
+    }
+    .pixel-btn:hover {
+      border-color: #22d3ee;
+      background: #192438;
+      transform: translateY(-1px);
+    }
+    .pixel-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Organ Card in Periodic-style Table */
+    .organ-card {
+      position: relative;
+      border: 1px solid var(--card-color, #23314a);
+      background: rgba(16, 22, 34, 0.92);
+      transition: transform 0.1s ease, box-shadow 0.12s ease, background 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .organ-card:hover {
+      transform: translateY(-2px);
+      background: rgba(25, 35, 54, 0.98);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--card-color) 45%, transparent);
+      z-index: 5;
+    }
+    .organ-card.hint-glow {
+      animation: hintPulse 1s infinite alternate;
+      border-width: 2px;
+      border-color: #fbbf24 !important;
+    }
+    @keyframes hintPulse {
+      from { box-shadow: 0 0 4px #fbbf24, inset 0 0 6px rgba(251, 191, 36, 0.3); }
+      to { box-shadow: 0 0 16px #fbbf24, inset 0 0 10px rgba(251, 191, 36, 0.55); }
+    }
+
+    .organ-card.selected-card {
+      outline: 2px solid #22d3ee;
+      outline-offset: 1px;
+    }
+
+    /* Scanline overlay subtle */
+    .scanlines::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0) 0px,
+        rgba(255,255,255,0) 2px,
+        rgba(0,0,0,0.12) 3px
+      );
+      z-index: 90;
+      opacity: 0.35;
+    }
+
+    /* Blink cursor */
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink { animation: blink 1s infinite; }
+
+    /* Toast */
+    @keyframes toastIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-anim { animation: toastIn 0.2s ease-out; }
+
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+</head>
+<body class="lab-bg scanlines min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER BAR ==================== -->
+  <header class="pixel-panel sticky top-0 z-40 px-3 py-2 flex flex-wrap items-center justify-between gap-2 border-t-0 border-x-0">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 bg-[#090c12] border border-cyan-400/60 flex items-center justify-center shrink-0">
+        <!-- Pixel Heart SVG -->
+        <svg viewBox="0 0 16 16" class="w-6 h-6" style="image-rendering:pixelated">
+          <path fill="#fb7185" d="M3 3h3v1h1v1h2V4h1V3h3v1h1v4h-1v1h-1v1h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4V9H3V8H2V4h1V3z"/>
+          <path fill="#fecdd3" d="M4 4h2v1H4V4z"/>
+          <path fill="#e11d48" d="M10 9h1v1h-1V9zm-1 1h1v1H9v-1zm-1 1h1v1H8v-1z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="text-sm sm:text-base font-bold tracking-wider text-cyan-300 leading-tight">
+          PIXEL ANATOMY LAB <span class="text-slate-500">—</span> <span class="text-rose-400">HYPER BODY</span>
+        </div>
+        <div class="text-[11px] font-mono text-slate-400 leading-tight">
+          MÔ PHỎNG GIẢI PHẪU HỌC NGƯỜI • 48 CẤU TRÚC • 50 NHIỆM VỤ
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="flex items-center gap-1.5">
+      <button data-tab="lab" class="tab-btn pixel-btn px-3 py-1.5 text-xs sm:text-sm font-semibold border-cyan-400 bg-cyan-950/50 text-cyan-200">
+        Phòng Giải Phẫu
+      </button>
+      <button data-tab="atlas" class="tab-btn pixel-btn px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-300">
+        Sổ Cơ Quan
+      </button>
+      <button data-tab="story" class="tab-btn pixel-btn px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-300">
+        Cốt Truyện
+      </button>
+    </nav>
+
+    <!-- Live Progress Stats & Actions -->
+    <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+      <div class="px-2 py-1 bg-[#090c12] border border-slate-700 text-cyan-300">
+        Cơ quan: <span id="stat-organs" class="font-bold">0/48</span>
+      </div>
+      <div class="px-2 py-1 bg-[#090c12] border border-slate-700 text-purple-300">
+        Cụm: <span id="stat-combos" class="font-bold">0/20</span>
+      </div>
+      <div class="px-2 py-1 bg-[#090c12] border border-slate-700 text-emerald-300">
+        NV: <span id="stat-missions" class="font-bold">0/50</span>
+      </div>
+      <button id="btn-sound" class="pixel-btn px-2 py-1 text-amber-300 border-amber-500/40" title="Bật/tắt âm thanh 8-bit">
+        🔊 8-bit
+      </button>
+      <button id="btn-reset" class="pixel-btn px-2 py-1 text-rose-300 border-rose-500/40" title="Đặt lại tiến trình">
+        ↺ Đặt lại
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== TAB 1: PHÒNG GIẢI PHẪU ==================== -->
+  <main id="view-lab" class="flex-1 p-2 sm:p-3 grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+
+    <!-- LEFT SIDEBAR: 50 Missions & Quick Organ List -->
+    <aside class="lg:col-span-3 flex flex-col gap-2.5 min-h-[420px] lg:max-h-[calc(100vh-76px)]">
+      <!-- Quick Organ / Combo List -->
+      <div class="pixel-panel flex flex-col h-44 lg:h-48 overflow-hidden">
+        <div class="px-2.5 py-1.5 border-b border-line flex items-center justify-between bg-[#0c111b]">
+          <div class="flex gap-1">
+            <button id="side-tab-organs" class="text-[11px] font-bold px-2 py-0.5 bg-cyan-950/60 border border-cyan-500/60 text-cyan-300">Tra cứu nhanh</button>
+            <button id="side-tab-combos" class="text-[11px] font-bold px-2 py-0.5 border border-slate-700 text-slate-400">Cụm đã tạo</button>
+          </div>
+          <span id="side-count" class="text-[10px] font-mono text-slate-400">48</span>
+        </div>
+        <div id="side-list" class="p-1.5 overflow-y-auto flex-1 space-y-1"></div>
+      </div>
+
+      <!-- 50 Missions Panel -->
+      <div class="pixel-panel flex-1 flex flex-col overflow-hidden min-h-[280px]">
+        <div class="px-2.5 py-1.5 border-b border-line bg-[#0c111b] flex items-center justify-between">
+          <span class="text-xs font-bold tracking-wider text-amber-300">★ 50 NHIỆM VỤ (1 → 50)</span>
+          <span id="mission-pct" class="text-[10px] font-mono text-emerald-400">0%</span>
+        </div>
+        <!-- Progress Bar -->
+        <div class="h-1.5 bg-[#090c12] border-b border-line">
+          <div id="mission-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+        </div>
+        <!-- Mission Filters -->
+        <div class="p-1.5 border-b border-line flex flex-wrap gap-1 bg-[#0b1019]">
+          <button data-mfilter="all" class="mfilter-btn pixel-btn text-[10px] px-1.5 py-0.5 border-amber-400 text-amber-200 bg-amber-950/40">Tất cả</button>
+          <button data-mfilter="basic" class="mfilter-btn pixel-btn text-[10px] px-1.5 py-0.5 text-slate-300">Cơ bản</button>
+          <button data-mfilter="combo" class="mfilter-btn pixel-btn text-[10px] px-1.5 py-0.5 text-slate-300">Ghép hệ</button>
+          <button data-mfilter="clinical" class="mfilter-btn pixel-btn text-[10px] px-1.5 py-0.5 text-slate-300">Lâm sàng</button>
+          <button data-mfilter="done" class="mfilter-btn pixel-btn text-[10px] px-1.5 py-0.5 text-emerald-300">Đã xong</button>
+          <button data-mfilter="todo" class="mfilter-btn pixel-btn text-[10px] px-1.5 py-0.5 text-rose-300">Chưa xong</button>
+        </div>
+        <!-- Mission List -->
+        <div id="mission-list" class="p-1.5 overflow-y-auto flex-1 space-y-1.5"></div>
+      </div>
+    </aside>
+
+    <!-- CENTER + RIGHT AREA -->
+    <section class="lg:col-span-9 flex flex-col gap-2.5 lg:max-h-[calc(100vh-76px)] overflow-y-auto lg:overflow-visible">
+
+      <!-- CENTER-TOP: Bảng Giải Phẫu Tương Tác (Periodic Table Style) -->
+      <div class="pixel-panel flex flex-col">
+        <div class="px-2.5 py-1.5 border-b border-line bg-[#0c111b] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1" id="system-filters"></div>
+          <div class="flex items-center gap-1.5">
+            <input id="organ-search" type="text" placeholder="Tìm cơ quan, ký hiệu..."
+              class="bg-[#090c12] border border-slate-700 px-2 py-0.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-400 w-40 sm:w-48" />
+            <span class="text-[10px] font-mono text-slate-400 hidden sm:inline">Kéo-thả hoặc nhấp đúp</span>
+          </div>
+        </div>
+        <div id="organ-grid" class="p-2 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-12 gap-1.5 max-h-56 overflow-y-auto"></div>
+      </div>
+
+      <!-- BOTTOM SPLIT: Bàn Giải Phẫu Canvas (Left/Center) + Knowledge Panel (Right) -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-2.5 flex-1 min-h-0">
+
+        <!-- CENTER-BOTTOM: Bàn Giải Phẫu Canvas -->
+        <div class="xl:col-span-7 pixel-panel flex flex-col overflow-hidden">
+          <!-- Status Telemetry Bar -->
+          <div class="px-2.5 py-1.5 border-b border-line bg-[#0c111b] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+            <div class="flex items-center gap-2">
+              <span class="text-cyan-300 font-bold">● BÀN GIẢI PHẪU</span>
+              <span id="bench-status" class="px-1.5 py-0.5 bg-slate-800 text-slate-300 border border-slate-700">Chờ mẫu</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-rose-400">HR: <b id="vital-bpm">72</b> BPM</span>
+              <span class="text-cyan-300">SpO₂: <b id="vital-spo2">98</b>%</span>
+              <span class="text-amber-300">Mẫu: <b id="vital-count">0</b></span>
+            </div>
+          </div>
+
+          <!-- Active Mission Banner inside Bench -->
+          <div id="active-mission-banner" class="hidden px-2.5 py-1 bg-amber-950/35 border-b border-amber-500/40 flex items-center justify-between gap-2 text-[11px]">
+            <div class="truncate">
+              <span class="text-amber-300 font-bold">MỤC TIÊU:</span>
+              <span id="active-mission-text" class="text-slate-200 ml-1"></span>
+            </div>
+            <button id="btn-clear-hint" class="text-[10px] font-mono text-amber-300 hover:underline shrink-0">Tắt gợi ý</button>
+          </div>
+
+          <!-- Canvas Container (Drop Zone) -->
+          <div id="bench-dropzone" class="relative bg-[#070a0f] flex-1 min-h-[260px] sm:min-h-[300px] overflow-hidden">
+            <canvas id="bench-canvas" class="w-full h-full block"></canvas>
+            <!-- Overlay Chips for placed organs -->
+            <div id="placed-chips" class="absolute top-2 left-2 right-2 flex flex-wrap gap-1 pointer-events-none"></div>
+          </div>
+
+          <!-- Medical Action Toolbar -->
+          <div class="p-1.5 border-t border-line bg-[#0c111b] flex flex-wrap items-center justify-center gap-1.5">
+            <button data-action="combine" class="action-btn pixel-btn px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 border-emerald-500/50 bg-emerald-950/30">
+              ⬡ Kết hợp
+            </button>
+            <button data-action="shock" class="action-btn pixel-btn px-2.5 py-1.5 text-[11px] font-bold text-amber-300 border-amber-500/40">
+              ⚡ Kích thích điện
+            </button>
+            <button data-action="pump" class="action-btn pixel-btn px-2.5 py-1.5 text-[11px] font-bold text-rose-300 border-rose-500/40">
+              ♥ Bơm máu
+            </button>
+            <button data-action="ventilate" class="action-btn pixel-btn px-2.5 py-1.5 text-[11px] font-bold text-cyan-300 border-cyan-500/40">
+              ≈ Thông khí
+            </button>
+            <button data-action="xray" class="action-btn pixel-btn px-2.5 py-1.5 text-[11px] font-bold text-slate-200 border-slate-400/50">
+              ◫ X-Quang
+            </button>
+            <button data-action="slice" class="action-btn pixel-btn px-2.5 py-1.5 text-[11px] font-bold text-purple-300 border-purple-500/40">
+              ◩ Cắt lớp
+            </button>
+            <button data-action="dye" class="action-btn pixel-btn px-2.5 py-1.5 text-[11px] font-bold text-orange-300 border-orange-500/40">
+              ✦ Nhuộm mạch
+            </button>
+            <button data-action="clear" class="action-btn pixel-btn px-2.5 py-1.5 text-[11px] font-bold text-rose-400 border-rose-500/30">
+              ✕ Xóa bàn
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT-BOTTOM: Knowledge Panel + Ask Gemini -->
+        <div class="xl:col-span-5 pixel-panel flex flex-col overflow-hidden">
+          <div class="px-2.5 py-1.5 border-b border-line bg-[#0c111b] flex items-center justify-between">
+            <span class="text-xs font-bold tracking-wider text-cyan-300">✦ KIẾN THỨC GIẢI PHẪU</span>
+            <span id="info-system-badge" class="text-[10px] font-mono px-1.5 py-0.5 border border-slate-700 text-slate-300">Hệ cơ quan</span>
+          </div>
+
+          <div id="info-content" class="p-3 overflow-y-auto flex-1 space-y-2.5 text-xs">
+            <!-- Dynamically rendered -->
+          </div>
+
+          <!-- Action Footer: Add to Bench / Replay Cutscene / Ask Gemini -->
+          <div class="p-2 border-t border-line bg-[#0c111b] flex flex-wrap gap-1.5">
+            <button id="btn-add-selected" class="pixel-btn flex-1 px-2.5 py-1.5 text-xs font-bold text-cyan-200 border-cyan-500/50 bg-cyan-950/40">
+              + Đưa lên bàn
+            </button>
+            <button id="btn-replay-cutscene" class="hidden pixel-btn px-2.5 py-1.5 text-xs font-bold text-purple-200 border-purple-500/50 bg-purple-950/40">
+              ▶ Xem lại
+            </button>
+            <button id="btn-open-gemini" class="pixel-btn px-3 py-1.5 text-xs font-bold text-amber-200 border-amber-400/60 bg-amber-950/40">
+              ✧ Hỏi Gemini
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== TAB 2: SỔ CƠ QUAN (ATLAS & QUIZ) ==================== -->
+  <section id="view-atlas" class="hidden flex-1 p-3 space-y-3 max-w-7xl mx-auto w-full">
+    <div class="pixel-panel p-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base sm:text-lg font-bold text-cyan-300">SỔ CƠ QUAN & BỘ SƯU TẬP CỤM CHỨC NĂNG</h2>
+        <p class="text-xs font-mono text-slate-400">Theo dõi tiến độ mở khóa 48 cấu trúc & 20 cụm giải phẫu. Ôn tập nhanh bằng trắc nghiệm 4 đáp án.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="text-xs font-mono px-2.5 py-1 bg-[#090c12] border border-slate-700 text-amber-300">
+          Kỷ lục Quiz: <b id="quiz-best">0</b>
+        </div>
+        <button id="btn-start-quiz" class="pixel-btn px-3.5 py-1.5 text-xs sm:text-sm font-bold text-emerald-200 border-emerald-400 bg-emerald-950/40">
+          ★ Luyện Trắc Nghiệm
+        </button>
+      </div>
+    </div>
+
+    <!-- System Progress Bars -->
+    <div id="atlas-system-progress" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+    <!-- Combos Unlocked Grid -->
+    <div class="pixel-panel p-3">
+      <h3 class="text-sm font-bold text-purple-300 mb-2">⬡ CỤM CHỨC NĂNG (20)</h3>
+      <div id="atlas-combos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+    </div>
+
+    <!-- All Organs Cards -->
+    <div class="pixel-panel p-3">
+      <h3 class="text-sm font-bold text-cyan-300 mb-2">✦ TOÀN BỘ CẤU TRÚC GIẢI PHẪU (48)</h3>
+      <div id="atlas-organs-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: CỐT TRUYỆN (5 CHƯƠNG LÂM SÀNG) ==================== -->
+  <section id="view-story" class="hidden flex-1 p-3 max-w-5xl mx-auto w-full space-y-3">
+    <div class="pixel-panel p-4 flex items-start gap-3">
+      <div class="w-12 h-12 bg-[#090c12] border border-cyan-400/60 flex items-center justify-center shrink-0 text-2xl">
+        👨‍⚕️
+      </div>
+      <div>
+        <div class="text-xs font-mono text-cyan-300 font-bold">BÁC SĨ HƯỚNG DẪN — HỒ SƠ LÂM SÀNG HYPER BODY</div>
+        <h2 class="text-base sm:text-lg font-bold text-slate-100 mt-0.5">5 Chương Thực Hành Chẩn Đoán & Mô Phỏng Giải Phẫu</h2>
+        <p class="text-xs text-slate-300 mt-1">Chọn một ca bệnh bên dưới để đưa thẳng vào Phòng Giải Phẫu kèm mục tiêu và gợi ý các cơ quan liên quan.</p>
+      </div>
+    </div>
+
+    <div id="story-chapters" class="space-y-2.5"></div>
+  </section>
+
+  <!-- ==================== CUTSCENE OVERLAY ==================== -->
+  <div id="cutscene-overlay" class="hidden fixed inset-0 z-50 bg-[#04060a]/95 flex flex-col">
+    <div class="flex items-center justify-between px-4 py-2.5 border-b border-cyan-500/30 bg-[#090c12]">
+      <div>
+        <div id="cutscene-tag" class="text-[11px] font-mono text-cyan-300 tracking-widest uppercase">PHÂN TÍCH HỆ THỐNG</div>
+        <div id="cutscene-title" class="text-base sm:text-lg font-bold text-amber-300"></div>
+      </div>
+      <button id="btn-skip-cutscene" class="pixel-btn px-3 py-1 text-xs font-mono text-slate-200 border-slate-500">
+        Bỏ qua (Space / Esc)
+      </button>
+    </div>
+    <div class="flex-1 relative min-h-0">
+      <canvas id="cutscene-canvas" class="w-full h-full block"></canvas>
+    </div>
+    <div class="px-4 py-3 border-t border-cyan-500/30 bg-[#090c12] space-y-2">
+      <div id="cutscene-subtitle" class="text-xs sm:text-sm font-mono text-slate-100 text-center"></div>
+      <div class="h-2 bg-slate-900 border border-slate-700 overflow-hidden max-w-2xl mx-auto">
+        <div id="cutscene-progress" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-300 w-0"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GEMINI DRAWER (SMALL, NON-BLOCKING) ==================== -->
+  <div id="gemini-drawer" class="hidden fixed bottom-3 right-3 z-40 w-[calc(100vw-24px)] max-w-md pixel-panel flex flex-col shadow-2xl border-amber-400/60" style="max-height: 70vh;">
+    <div class="px-3 py-2 border-b border-line bg-[#0c111b] flex items-center justify-between">
+      <span class="text-xs font-bold text-amber-300">✧ TRỢ LÝ GIẢI PHẪU GEMINI</span>
+      <button id="btn-close-gemini" class="text-slate-400 hover:text-white text-sm font-mono px-1">✕</button>
+    </div>
+    <div id="gemini-messages" class="p-3 overflow-y-auto flex-1 space-y-2 text-xs font-mono min-h-[140px]">
+      <div class="text-slate-400">
+        Xin chào! Hãy chọn một cơ quan hoặc nhập câu hỏi giải phẫu (ví dụ: <i>"Mẹo nhớ 12 dây thần kinh sọ?"</i>).
+      </div>
+    </div>
+    <form id="gemini-form" class="p-2 border-t border-line bg-[#0c111b] flex gap-1.5">
+      <input id="gemini-input" type="text" placeholder="Hỏi về giải phẫu, sinh lý..."
+        class="flex-1 bg-[#090c12] border border-slate-700 px-2.5 py-1.5 text-xs font-mono text-slate-100 focus:outline-none focus:border-amber-400" />
+      <button type="submit" class="pixel-btn px-3 py-1.5 text-xs font-bold text-amber-200 border-amber-400/60 bg-amber-950/40">
+        Gửi
+      </button>
+    </form>
+  </div>
+
+  <!-- ==================== QUIZ MODAL ==================== -->
+  <div id="quiz-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
+    <div class="pixel-panel w-full max-w-lg p-4 space-y-3 border-emerald-400/60">
+      <div class="flex items-center justify-between border-b border-line pb-2">
+        <div class="text-sm font-bold text-emerald-300">★ TRẮC NGHIỆM GIẢI PHẪU NHANH</div>
+        <div class="flex items-center gap-3 text-xs font-mono">
+          <span class="text-amber-300">Điểm: <b id="quiz-score">0</b></span>
+          <span class="text-cyan-300">Combo: <b id="quiz-combo">0</b></span>
+          <button id="btn-close-quiz" class="text-slate-400 hover:text-white">✕</button>
+        </div>
+      </div>
+      <div id="quiz-question" class="text-sm font-bold text-slate-100 leading-relaxed"></div>
+      <div id="quiz-options" class="grid grid-cols-1 gap-2"></div>
+      <div id="quiz-feedback" class="text-xs font-mono min-h-[20px]"></div>
+      <div class="flex justify-end">
+        <button id="btn-next-quiz" class="hidden pixel-btn px-3 py-1.5 text-xs font-bold text-cyan-200 border-cyan-400">
+          Câu tiếp theo →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM RESET MODAL ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
+    <div class="pixel-panel w-full max-w-sm p-4 space-y-3 border-rose-500/60">
+      <h3 class="text-sm font-bold text-rose-300">XÁC NHẬN ĐẶT LẠI TIẾN TRÌNH</h3>
+      <p class="text-xs text-slate-300">Toàn bộ cơ quan đã khám phá, cụm chức năng, 50 nhiệm vụ và kỷ lục Quiz sẽ bị xóa khỏi bộ nhớ trình duyệt.</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-reset" class="pixel-btn px-3 py-1.5 text-xs text-slate-300">Hủy</button>
+        <button id="btn-confirm-reset" class="pixel-btn px-3 py-1.5 text-xs font-bold text-rose-200 border-rose-400 bg-rose-950/60">Xóa & Đặt lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-3 left-3 z-50 space-y-1.5 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU 8 HỆ CƠ QUAN & 48 CẤU TRÚC GIẢI PHẪU
+    // =========================================================================
+    const SYSTEMS = {
+      all:       { name: 'Tất cả',          color: '#22d3ee', short: 'Tất cả' },
+      skeletal:  { name: 'Hệ Xương',        color: '#94a3b8', short: 'Xương' },
+      muscular:  { name: 'Hệ Cơ',           color: '#fb923c', short: 'Cơ' },
+      circ:      { name: 'Tuần Hoàn',       color: '#fb7185', short: 'Tuần hoàn' },
+      resp:      { name: 'Hô Hấp',          color: '#22d3ee', short: 'Hô hấp' },
+      nervous:   { name: 'Thần Kinh',       color: '#fbbf24', short: 'Thần kinh' },
+      digestive: { name: 'Tiêu Hóa',        color: '#4ade80', short: 'Tiêu hóa' },
+      urinary:   { name: 'Bài Tiết & Nội Tiết', color: '#c084fc', short: 'Bài tiết/NT' },
+      sensory:   { name: 'Giác Quan',       color: '#2dd4bf', short: 'Giác quan' },
+    };
+
+    const ORGANS = [
+      // HỆ XƯƠNG (9)
+      { id:'Cr', n:1,  sys:'skeletal', name:'Hộp sọ', lat:'Cranium', loc:'Đỉnh đầu, bao bọc não bộ', fn:'Bảo vệ đại não, tiểu não và thân não; tạo khung mặt và ổ mắt.', nv:'Nhánh động mạch cảnh ngoài & trong', tip:'Gồm khối sọ não (8 xương) và khối sọ mặt (14 xương).' },
+      { id:'Vb', n:2,  sys:'skeletal', name:'Cột sống', lat:'Columna vertebralis', loc:'Trục dọc phía sau thân mình', fn:'Nâng đỡ cơ thể, bảo vệ tủy sống, cho phép cúi/ngửa/xoay.', nv:'Đám rối mạch sống & rễ thần kinh tủy', tip:'33-34 đốt: 7 cổ, 12 ngực, 5 thắt lưng, 5 cùng, 4-5 cụt.' },
+      { id:'Rb', n:3,  sys:'skeletal', name:'Lồng ngực', lat:'Cavea thoracis', loc:'Phần thân trên quanh tim phổi', fn:'Bảo vệ tim, phổi, mạch lớn; tham gia cơ học hô hấp.', nv:'Bó mạch-thần kinh gian sườn (bờ dưới xương sườn)', tip:'12 đôi xương sườn: 7 đôi thật, 3 đôi giả, 2 đôi cụt.' },
+      { id:'Cl', n:4,  sys:'skeletal', name:'Xương đòn', lat:'Clavicula', loc:'Trước trên ngực nối ức với vai', fn:'Giữ khớp vai cách xa thân, truyền lực từ chi trên vào thân.', nv:'Động mạch dưới đòn đi sát phía dưới', tip:'Xương dài hình chữ S dễ gãy nhất khi ngã chống tay.' },
+      { id:'Hm', n:5,  sys:'skeletal', name:'Xương cánh tay', lat:'Humerus', loc:'Vùng cánh tay giữa vai và khuỷu', fn:'Trụ xương chính cho vận động vai và khuỷu tay.', nv:'TK quay đi trong rãnh xoắn, TK trụ ở rãnh ròng rọc', tip:'Gãy 1/3 giữa dễ tổn thương TK quay gây bàn tay rủ.' },
+      { id:'Pv', n:6,  sys:'skeletal', name:'Xương chậu', lat:'Pelvis', loc:'Phần dưới thân nối cột sống & đùi', fn:'Truyền trọng lượng xuống chi dưới, bảo vệ tạng chậu.', nv:'ĐM chậu trong/ngoài, TK tọa', tip:'Gồm xương cánh chậu, xương ngồi và xương mu hợp thành.' },
+      { id:'Fm', n:7,  sys:'skeletal', name:'Xương đùi', lat:'Femur', loc:'Vùng đùi giữa hông và gối', fn:'Xương dài và khỏe nhất cơ thể, chịu lực đứng và chạy.', nv:'ĐM đùi sâu & TK đùi', tip:'Gãy cổ xương đùi ở người già dễ hoại tử chỏm.' },
+      { id:'Tb', n:8,  sys:'skeletal', name:'Xương chày', lat:'Tibia', loc:'Phía trong cẳng chân', fn:'Chịu lực chính của cẳng chân, tạo khớp gối và cổ chân.', nv:'ĐM chày trước/sau', tip:'Mặt trước trong nằm ngay dưới da, ít cơ che phủ.' },
+      { id:'Pt', n:9,  sys:'skeletal', name:'Xương bánh chè', lat:'Patella', loc:'Phía trước khớp gối', fn:'Xương vừng lớn nhất, tăng đòn bẩy cho cơ tứ đầu đùi.', nv:'Mạng mạch quanh khớp gối', tip:'Nằm gọn trong gân cơ tứ đầu đùi.' },
+
+      // HỆ CƠ (6)
+      { id:'Bi', n:10, sys:'muscular', name:'Cơ nhị đầu', lat:'Biceps brachii', loc:'Mặt trước cánh tay', fn:'Gấp khuỷu tay và ngửa cẳng tay.', nv:'TK cơ bì (C5-C6)', tip:'Có 2 đầu nguyên ủy bám vào xương vai.' },
+      { id:'Tr', n:11, sys:'muscular', name:'Cơ tam đầu', lat:'Triceps brachii', loc:'Mặt sau cánh tay', fn:'Duỗi khuỷu tay, đối kháng với cơ nhị đầu.', nv:'TK quay (C6-C8)', tip:'Có 3 đầu, bám tận vào mỏm khuỷu xương trụ.' },
+      { id:'Pc', n:12, sys:'muscular', name:'Cơ ngực lớn', lat:'Pectoralis major', loc:'Mặt trước thành ngực', fn:'Khép và xoay trong cánh tay, hỗ trợ hít vào gắng sức.', nv:'TK ngực trong & ngoài', tip:'Tạo thành thành trước của hố nách.' },
+      { id:'Qd', n:13, sys:'muscular', name:'Cơ tứ đầu đùi', lat:'Quadriceps femoris', loc:'Mặt trước đùi', fn:'Duỗi khớp gối mạnh, giữ thăng bằng khi đứng.', nv:'TK đùi (L2-L4)', tip:'Gồm 4 bó: thẳng đùi và 3 cơ rộng.' },
+      { id:'Dp', n:14, sys:'muscular', name:'Cơ hoành', lat:'Diaphragma', loc:'Ngăn cách lồng ngực & ổ bụng', fn:'Cơ hô hấp chính: hạ xuống khi hít vào để tăng thể tích ngực.', nv:'TK hoành (C3-C5)', tip:'"C3, 4, 5 keeps the diaphragm alive".' },
+      { id:'My', n:15, sys:'muscular', name:'Cơ tim', lat:'Myocardium', loc:'Lớp giữa thành tim', fn:'Co bóp nhịp nhàng không mệt mỏi để bơm máu.', nv:'ĐM vành phải & trái', tip:'Cơ vân đặc biệt, có đĩa xen giúp truyền xung nhanh.' },
+
+      // HỆ TUẦN HOÀN (7)
+      { id:'Ht', n:16, sys:'circ', name:'Tim', lat:'Cor', loc:'Trung thất giữa, hơi lệch trái', fn:'Bơm kép đưa máu đi vòng tuần hoàn phổi và vòng lớn.', nv:'Hệ vành & TK tự chủ (phế vị + giao cảm)', tip:'4 buồng: 2 nhĩ nhận máu, 2 thất tống máu.' },
+      { id:'SA', n:17, sys:'circ', name:'Nút xoang', lat:'SA Node', loc:'Thành trên tâm nhĩ phải', fn:'Chủ nhịp sinh lý tự phát xung điện (60-100 lần/phút).', nv:'ĐM nút xoang (thường từ ĐM vành phải)', tip:'Được ví như "bugi phát tia lửa" của tim.' },
+      { id:'AV', n:18, sys:'circ', name:'Nút nhĩ thất', lat:'AV Node', loc:'Vách nhĩ-thất gần lỗ xoang vành', fn:'Trì hoãn xung điện ~0.1s để nhĩ co hết trước khi thất co.', nv:'Nhánh ĐM vành phải', tip:'Chủ nhịp dự phòng nếu nút xoang suy (40-60 l/p).' },
+      { id:'Ao', n:19, sys:'circ', name:'Động mạch chủ', lat:'Aorta', loc:'Xuất phát từ tâm thất trái', fn:'Mạch máu lớn nhất đưa máu giàu O₂ đi nuôi toàn thân.', nv:'Tự có mạch nuôi mạch (vasa vasorum)', tip:'Gồm cung ĐM chủ, ĐM chủ ngực và bụng.' },
+      { id:'PA', n:20, sys:'circ', name:'Động mạch phổi', lat:'Arteria pulmonalis', loc:'Xuất phát từ tâm thất phải', fn:'Mang máu nghèo O₂ từ tim lên phổi trao đổi khí.', nv:'Chia 2 nhánh phải và trái ở rốn phổi', tip:'Động mạch duy nhất ở người lớn chở máu ít oxy.' },
+      { id:'VC', n:21, sys:'circ', name:'Tĩnh mạch chủ', lat:'Vena cava', loc:'Đổ về tâm nhĩ phải', fn:'Thu hồi máu nghèo O₂ từ toàn thân về lại tim.', nv:'Gồm TM chủ trên và TM chủ dưới', tip:'Không có van ở thân chính TM chủ.' },
+      { id:'PV', n:22, sys:'circ', name:'Tĩnh mạch phổi', lat:'Vena pulmonalis', loc:'Từ 2 phổi đổ về tâm nhĩ trái', fn:'Đưa máu giàu O₂ vừa trao đổi khí trở về tim.', nv:'Thường có 4 tĩnh mạch phổi', tip:'Tĩnh mạch duy nhất chở máu giàu oxy đỏ tươi.' },
+
+      // HỆ HÔ HẤP (5)
+      { id:'Lx', n:23, sys:'resp', name:'Thanh quản', lat:'Larynx', loc:'Trước cổ, dưới xương móng', fn:'Phát âm và bảo vệ đường thở khi nuốt (nắp thanh môn).', nv:'TK thanh quản trên & quặt ngược', tip:'Tạo thành "trái khế" (sụn giáp) nổi rõ ở nam.' },
+      { id:'Trk',n:24, sys:'resp', name:'Khí quản', lat:'Trachea', loc:'Từ C6 đến T4-T5', fn:'Ống dẫn khí chính với 16-20 vòng sụn chữ C.', nv:'Nhánh ĐM giáp dưới', tip:'Chẻ đôi thành phế quản chính tại Carina.' },
+      { id:'Br', n:25, sys:'resp', name:'Phế quản', lat:'Bronchus', loc:'Đi vào rốn phổi', fn:'Phân nhánh như cây phế quản dẫn khí tới phế nang.', nv:'ĐM phế quản', tip:'Phế quản phải ngắn, rộng, dốc hơn nên dị vật dễ rơi vào.' },
+      { id:'Lg', n:26, sys:'resp', name:'Phổi', lat:'Pulmo', loc:'Hai bên trung thất trong lồng ngực', fn:'Cơ quan hô hấp chính, thực hiện trao đổi O₂ và CO₂.', nv:'Cấp máu kép: ĐM phổi & ĐM phế quản', tip:'Phổi phải 3 thùy, phổi trái 2 thùy (nhường chỗ tim).' },
+      { id:'Av', n:27, sys:'resp', name:'Phế nang', lat:'Alveolus', loc:'Tận cùng của tiểu phế quản', fn:'Đơn vị trao đổi khí qua màng phế nang - mao mạch.', nv:'Mạng mao mạch dày đặc bao quanh', tip:'Khoảng 300 triệu phế nang, diện tích ~70m².' },
+
+      // HỆ THẦN KINH (7)
+      { id:'Cb', n:28, sys:'nervous', name:'Đại não', lat:'Cerebrum', loc:'Chiếm phần lớn hộp sọ', fn:'Xử lý tư duy, ngôn ngữ, trí nhớ, ý thức và vận động chủ ý.', nv:'Vòng động mạch Willis', tip:'4 thùy chính: Trán, Đỉnh, Thái dương, Chẩm.' },
+      { id:'Clb',n:29, sys:'nervous', name:'Tiểu não', lat:'Cerebellum', loc:'Hố sọ sau, dưới thùy chẩm', fn:'Phối hợp động tác tinh vi, giữ thăng bằng và trương lực cơ.', nv:'3 đôi ĐM tiểu não', tip:'Tổn thương gây đi loạng choạng, run khi cầm đồ.' },
+      { id:'Bs', n:30, sys:'nervous', name:'Thân não', lat:'Truncus encephali', loc:'Nối đại não với tủy sống', fn:'Điều hòa sinh tồn: nhịp thở, nhịp tim, huyết áp.', nv:'ĐM đốt sống - thân nền', tip:'Gồm Trung não, Cầu não và Hành não.' },
+      { id:'Sc', n:31, sys:'nervous', name:'Tủy sống', lat:'Medulla spinalis', loc:'Trong ống sống (đến L1-L2)', fn:'Trung tâm phản xạ và đường dẫn truyền cảm giác/vận động.', nv:'ĐM tủy sống trước & sau', tip:'Chọc dịch não tủy thường làm dưới L2 (L3-L4).' },
+      { id:'Sn', n:32, sys:'nervous', name:'Nơ-ron cảm giác', lat:'Sensory neuron', loc:'Đường hướng tâm vào rễ sau tủy', fn:'Truyền tín hiệu đau, nhiệt, xúc giác từ ngoại biên về TW.', nv:'Thân tế bào nằm ở hạch rễ sau', tip:'Đi vào sừng sau tủy sống.' },
+      { id:'Mn', n:33, sys:'nervous', name:'Nơ-ron vận động', lat:'Motor neuron', loc:'Sừng trước tủy đi ra cơ', fn:'Dẫn lệnh từ hệ TW tới cơ gây co cơ.', nv:'Đi qua rễ trước dây thần kinh tủy', tip:'Tổn thương gây liệt mềm và teo cơ.' },
+      { id:'Vn', n:34, sys:'nervous', name:'TK Phế vị', lat:'Nervus vagus (X)', loc:'Xuất phát từ hành não xuống ngực bụng', fn:'Chi phối phó giao cảm: giảm nhịp tim, tăng nhu động ruột.', nv:'Dây TK sọ dài và rộng nhất', tip:'"Vagus" nghĩa là lang thang khắp ngực và bụng.' },
+
+      // HỆ TIÊU HÓA (7)
+      { id:'Es', n:35, sys:'digestive', name:'Thực quản', lat:'Oesophagus', loc:'Sau khí quản, đi qua cơ hoành', fn:'Ống cơ dài ~25cm đẩy thức ăn từ hầu xuống dạ dày.', nv:'Nhánh ĐM giáp, chủ ngực, vị trái', tip:'Có 3 chỗ hẹp sinh lý dễ mắc dị vật.' },
+      { id:'St', n:36, sys:'digestive', name:'Dạ dày', lat:'Gaster', loc:'Hạ sườn trái & thượng vị', fn:'Chứa, nhào trộn thức ăn với acid HCl và pepsin.', nv:'Thân tạng (vị trái/phải, vị mạc nối)', tip:'Hình chữ J, gồm tâm vị, đáy, thân, môn vị.' },
+      { id:'Lv', n:37, sys:'digestive', name:'Gan', lat:'Hepar', loc:'Hạ sườn phải dưới cơ hoành', fn:'Chuyển hóa, giải độc, sản xuất mật và protein huyết tương.', nv:'Cấp máu kép: TM cửa (75%) + ĐM gan (25%)', tip:'Tạng nội tạng lớn nhất cơ thể (~1.5 kg).' },
+      { id:'Gb', n:38, sys:'digestive', name:'Túi mật', lat:'Vesica biliaris', loc:'Mặt dưới thùy phải gan', fn:'Cô đặc và dự trữ dịch mật, co bóp tống mật khi ăn béo.', nv:'ĐM túi mật (nhánh ĐM gan phải)', tip:'Điểm đau túi mật: điểm Murphy.' },
+      { id:'Pn', n:39, sys:'digestive', name:'Tụy', lat:'Pancreas', loc:'Sau dạ dày, ngang L1-L2', fn:'Ngoại tiết enzyme tiêu hóa; nội tiết Insulin & Glucagon.', nv:'ĐM lách & cung tá tụy', tip:'Tuyến pha vừa nội tiết vừa ngoại tiết.' },
+      { id:'Si', n:40, sys:'digestive', name:'Ruột non', lat:'Intestinum tenue', loc:'Trung tâm ổ bụng', fn:'Tiêu hóa hóa học và hấp thu ~90% chất dinh dưỡng.', nv:'ĐM mạc treo tràng trên', tip:'Dài ~6m: Tá tràng, Hỗng tràng, Hồi tràng.' },
+      { id:'Li', n:41, sys:'digestive', name:'Ruột già', lat:'Intestinum crassum', loc:'Đóng khung quanh ruột non', fn:'Hấp thu nước, điện giải và tạo phân.', nv:'ĐM mạc treo tràng trên & dưới', tip:'Dài ~1.5m, có 3 dải cơ dọc và bướu đại tràng.' },
+
+      // BÀI TIẾT & NỘI TIẾT (5)
+      { id:'Kd', n:42, sys:'urinary', name:'Thận', lat:'Ren', loc:'Sau phúc mạc, hai bên cột sống', fn:'Lọc máu tạo nước tiểu, điều hòa huyết áp & tạo EPO.', nv:'ĐM thận trực tiếp từ ĐM chủ bụng', tip:'Thận phải thấp hơn thận trái vì có gan đè lên.' },
+      { id:'Ur', n:43, sys:'urinary', name:'Niệu quản', lat:'Ureter', loc:'Chạy dọc sau phúc mạc xuống bàng quang', fn:'Ống cơ dẫn nước tiểu từ bể thận xuống bàng quang.', nv:'Có 3 chỗ hẹp dễ kẹt sỏi', tip:'Dài khoảng 25-30 cm.' },
+      { id:'Bl', n:44, sys:'urinary', name:'Bàng quang', lat:'Vesica urinaria', loc:'Sau khớp mu trong chậu hông bé', fn:'Chứa nước tiểu tạm thời và tống xuất qua niệu đạo.', nv:'ĐM chậu trong', tip:'Dung tích sinh lý khoảng 250-400 ml.' },
+      { id:'Th', n:45, sys:'urinary', name:'Tuyến giáp', lat:'Glandula thyroidea', loc:'Trước cổ, dưới sụn giáp', fn:'Tiết T3/T4 điều hòa chuyển hóa cơ bản & Calcitonin.', nv:'ĐM giáp trên & dưới', tip:'Tuyến nội tiết lớn nhất, hình cánh bướm.' },
+      { id:'Ad', n:46, sys:'urinary', name:'Thượng thận', lat:'Glandula adrenalis', loc:'Cực trên mỗi quả thận', fn:'Vỏ tiết Cortisol/Aldosterone; Tủy tiết Adrenaline.', nv:'3 nguồn ĐM thượng thận', tip:'Cơ quan trung tâm của phản ứng stress "chiến hay chạy".' },
+
+      // GIÁC QUAN (2) -> Tổng đúng 48!
+      { id:'Ey', n:47, sys:'sensory', name:'Nhãn cầu', lat:'Bulbus oculi', loc:'Trong ổ mắt', fn:'Thu nhận ánh sáng, hội tụ lên võng mạc tạo thị giác.', nv:'ĐM mắt & TK thị giác (II)', tip:'Ánh sáng đi qua: Giác mạc -> Thủy tinh thể -> Võng mạc.' },
+      { id:'Sk', n:48, sys:'sensory', name:'Da & thụ thể', lat:'Cutis', loc:'Bao phủ toàn bộ cơ thể', fn:'Hàng rào bảo vệ, điều nhiệt và cảm nhận đau/nhiệt/chạm.', nv:'Mạng mao mạch bì & tận cùng TK', tip:'Cơ quan có diện tích lớn nhất (~1.8 m²).' },
+    ];
+
+    // Map tra cứu nhanh
+    const ORGAN_MAP = {};
+    ORGANS.forEach(o => ORGAN_MAP[o.id] = o);
+
+    // =========================================================================
+    // 2. DỮ LIỆU 20 CỤM CHỨC NĂNG & 50 NHIỆM VỤ THỰC HÀNH
+    // =========================================================================
+    // action: 'combine' | 'shock' | 'pump' | 'ventilate' | 'xray' | 'slice' | 'dye'
+    const MISSIONS = [
+      // Cơ bản (1-18)
+      { id:1,  cat:'basic', name:'Nhịp đập cơ bản', formula:['SA','My'], action:'shock', comboId:'c1', cutscene:'circ', desc:'Nút xoang phát xung điện làm cơ tim co bóp nhịp nhàng.' },
+      { id:2,  cat:'basic', name:'Ống dẫn khí trên', formula:['Lx','Trk'], action:'ventilate', comboId:null, cutscene:'resp', desc:'Thanh quản mở đón khí qua vòng sụn khí quản.' },
+      { id:3,  cat:'basic', name:'Cơ học hít thở', formula:['Lg','Dp'], action:'ventilate', comboId:'c2', cutscene:'resp', desc:'Cơ hoành hạ xuống tạo áp suất âm giúp phổi nở ra.' },
+      { id:4,  cat:'basic', name:'Khung sọ bảo vệ', formula:['Cr','Cb'], action:'xray', comboId:null, cutscene:'skeletal', desc:'Hộp sọ cứng chắc bao bọc đại não khỏi va chấn.' },
+      { id:5,  cat:'basic', name:'Đường xuống dạ dày', formula:['Es','St'], action:'combine', comboId:'c3', cutscene:'digestive', desc:'Thực quản co bóp nhu động đẩy thức ăn xuống dạ dày.' },
+      { id:6,  cat:'basic', name:'Cặp cơ gập khuỷu', formula:['Hm','Bi'], action:'shock', comboId:null, cutscene:'skeletal', desc:'Cơ nhị đầu co rút kéo xương cẳng tay gập lại.' },
+      { id:7,  cat:'basic', name:'Cặp cơ duỗi khuỷu', formula:['Hm','Tr'], action:'shock', comboId:null, cutscene:'skeletal', desc:'Cơ tam đầu co đối kháng để duỗi thẳng khớp khuỷu.' },
+      { id:8,  cat:'basic', name:'Trục nâng đỡ lưng', formula:['Vb','Sc'], action:'xray', comboId:null, cutscene:'skeletal', desc:'Ống sống bảo vệ trọn vẹn tủy sống dọc lưng.' },
+      { id:9,  cat:'basic', name:'Bể chứa nước tiểu', formula:['Ur','Bl'], action:'pump', comboId:null, cutscene:'urinary', desc:'Niệu quản dẫn nước tiểu từng đợt vào bàng quang.' },
+      { id:10, cat:'basic', name:'Mật và gan', formula:['Lv','Gb'], action:'slice', comboId:'c4', cutscene:'digestive', desc:'Gan tiết mật, túi mật cô đặc và dự trữ dịch mật.' },
+      { id:11, cat:'basic', name:'Đường vào phổi', formula:['Trk','Br'], action:'ventilate', comboId:null, cutscene:'resp', desc:'Khí quản phân đôi tại Carina vào 2 phế quản chính.' },
+      { id:12, cat:'basic', name:'Vùng chậu vững chắc', formula:['Pv','Fm'], action:'xray', comboId:null, cutscene:'skeletal', desc:'Khớp háng nối xương đùi vào ổ cối xương chậu.' },
+      { id:13, cat:'basic', name:'Bảo vệ tim phổi', formula:['Rb','Lg'], action:'xray', comboId:null, cutscene:'skeletal', desc:'Lồng ngực tạo khung bảo vệ động cho hai lá phổi.' },
+      { id:14, cat:'basic', name:'Khung ngực & tim', formula:['Rb','Ht'], action:'xray', comboId:null, cutscene:'circ', desc:'Xương ức và xương sườn che chở trực tiếp quả tim.' },
+      { id:15, cat:'basic', name:'Nhận ánh sáng', formula:['Ey','Cb'], action:'shock', comboId:'c5', cutscene:'nervous', desc:'Tín hiệu thị giác từ nhãn cầu truyền về thùy chẩm đại não.' },
+      { id:16, cat:'basic', name:'Đường cảm giác da', formula:['Sk','Sn'], action:'shock', comboId:null, cutscene:'nervous', desc:'Thụ thể da biến kích thích chạm/đau thành xung điện.' },
+      { id:17, cat:'basic', name:'Tuyến giáp & cổ', formula:['Lx','Th'], action:'slice', comboId:null, cutscene:'urinary', desc:'Tuyến giáp hình cánh bướm ôm sát trước thanh-khí quản.' },
+      { id:18, cat:'basic', name:'Đường hấp thu chính', formula:['St','Si'], action:'combine', comboId:null, cutscene:'digestive', desc:'Dạ dày nghiền thức ăn rồi tống qua môn vị xuống ruột non.' },
+
+      // Ghép hệ (19-36)
+      { id:19, cat:'combo', name:'Hệ dẫn truyền tim', formula:['SA','AV','My'], action:'shock', comboId:'c6', cutscene:'circ', desc:'Xung điện đi từ nút xoang -> nút nhĩ thất -> cơ tim co đồng bộ.' },
+      { id:20, cat:'combo', name:'Tuần hoàn nhỏ (Phổi)', formula:['Ht','PA','Lg','PV'], action:'pump', comboId:'c7', cutscene:'circ', desc:'Máu nghèo O₂ từ tim qua ĐM phổi lên phổi, giàu O₂ về qua TM phổi.' },
+      { id:21, cat:'combo', name:'Tuần hoàn lớn (Thân)', formula:['Ht','Ao','VC'], action:'pump', comboId:'c8', cutscene:'circ', desc:'Thất trái bơm máu qua ĐM chủ nuôi thân, về nhĩ phải qua TM chủ.' },
+      { id:22, cat:'combo', name:'Cơ đối kháng cánh tay', formula:['Hm','Bi','Tr'], action:'shock', comboId:'c9', cutscene:'skeletal', desc:'Khi cơ nhị đầu co thì cơ tam đầu giãn để gập khuỷu mượt mà.' },
+      { id:23, cat:'combo', name:'Khớp gối duỗi thẳng', formula:['Fm','Pt','Tb','Qd'], action:'combine', comboId:'c10', cutscene:'skeletal', desc:'Cơ tứ đầu đùi kéo xương bánh chè giúp duỗi khớp gối.' },
+      { id:24, cat:'combo', name:'Đường hô hấp hoàn chỉnh', formula:['Trk','Br','Lg','Dp'], action:'ventilate', comboId:'c11', cutscene:'resp', desc:'Cơ hoành kéo khí qua khí quản, phế quản vào nhu mô phổi.' },
+      { id:25, cat:'combo', name:'Trao đổi khí phế nang', formula:['Av','Lg','PA','PV'], action:'ventilate', comboId:'c12', cutscene:'resp', desc:'O₂ khuếch tán qua màng phế nang vào máu đỏ tươi về TM phổi.' },
+      { id:26, cat:'combo', name:'Hệ TK Trung ương', formula:['Cb','Clb','Bs','Sc'], action:'combine', comboId:'c13', cutscene:'nervous', desc:'Đại não, tiểu não, thân não và tủy sống tạo trục chỉ huy TW.' },
+      { id:27, cat:'combo', name:'Hộp sọ bảo vệ trọn bộ', formula:['Cr','Cb','Clb','Bs'], action:'xray', comboId:null, cutscene:'skeletal', desc:'Khoang sọ chứa cả đại não, tiểu não và thân não.' },
+      { id:28, cat:'combo', name:'Cơ chế nuốt & thở', formula:['Lx','Es','Trk'], action:'slice', comboId:null, cutscene:'resp', desc:'Nắp thanh môn đậy khí quản khi thức ăn đi xuống thực quản.' },
+      { id:29, cat:'combo', name:'Hệ Gan - Mật - Tụy', formula:['Lv','Gb','Pn','Si'], action:'slice', comboId:'c14', cutscene:'digestive', desc:'Dịch mật và enzyme tụy đổ chung vào tá tràng để tiêu hóa.' },
+      { id:30, cat:'combo', name:'Trục tiêu hóa đầy đủ', formula:['Es','St','Si','Li'], action:'combine', comboId:'c15', cutscene:'digestive', desc:'Từ thực quản đến ruột già: nhào trộn, hấp thu và cô đặc phân.' },
+      { id:31, cat:'combo', name:'Hệ Tiết Niệu chuẩn', formula:['Kd','Ur','Bl'], action:'pump', comboId:'c16', cutscene:'urinary', desc:'Thận lọc máu tạo nước tiểu, xuống niệu quản tích ở bàng quang.' },
+      { id:32, cat:'combo', name:'Phối hợp vận động vai', formula:['Cl','Hm','Pc'], action:'combine', comboId:null, cutscene:'skeletal', desc:'Xương đòn neo vai, cơ ngực lớn khép và xoay trong cánh tay.' },
+      { id:33, cat:'combo', name:'Thăng bằng khi chạy', formula:['Clb','Qd','Fm','Tb'], action:'shock', comboId:null, cutscene:'nervous', desc:'Tiểu não điều phối chính xác cơ tứ đầu đùi và xương chân.' },
+      { id:34, cat:'combo', name:'Trung tâm sống còn', formula:['Bs','Ht','Lg'], action:'dye', comboId:null, cutscene:'circ', desc:'Hành não điều khiển trực tiếp nhịp tim và nhịp thở tự động.' },
+      { id:35, cat:'combo', name:'Mạch nuôi cơ tim', formula:['Ht','Ao','My'], action:'dye', comboId:null, cutscene:'circ', desc:'Động mạch vành tách ra ngay gốc ĐM chủ để nuôi cơ tim.' },
+      { id:36, cat:'combo', name:'Tuyến nội tiết cổ-thận', formula:['Th','Ad','Kd'], action:'slice', comboId:null, cutscene:'urinary', desc:'Tuyến giáp và thượng thận cùng tham gia điều hòa chuyển hóa.' },
+
+      // Lâm sàng (37-50)
+      { id:37, cat:'clinical', name:'Cung phản xạ tủy', formula:['Sk','Sn','Sc','Mn','Bi'], action:'shock', comboId:'c17', cutscene:'nervous', desc:'Rút tay khỏi vật nóng cực nhanh qua tủy sống mà chưa cần lên não.' },
+      { id:38, cat:'clinical', name:'Trục Stress cấp tính', formula:['Cb','Ad','Ht'], action:'shock', comboId:'c18', cutscene:'urinary', desc:'Não báo động -> Thượng thận tiết Adrenaline -> Tim đập nhanh.' },
+      { id:39, cat:'clinical', name:'Phản xạ phế vị chậm tim', formula:['Vn','SA','AV'], action:'shock', comboId:'c19', cutscene:'nervous', desc:'Dây X tiết Acetylcholine làm giảm tốc độ phát xung nút xoang.' },
+      { id:40, cat:'clinical', name:'Hội chứng nhồi máu cơ tim', formula:['Ao','My','Ht'], action:'dye', comboId:null, cutscene:'circ', desc:'Tắc nhánh vành từ gốc ĐM chủ gây thiếu máu hoại tử cơ tim.' },
+      { id:41, cat:'clinical', name:'Sỏi đường tiết niệu', formula:['Kd','Ur','Bl'], action:'xray', comboId:null, cutscene:'urinary', desc:'Sỏi di chuyển qua 3 chỗ hẹp niệu quản gây cơn đau quặn thận.' },
+      { id:42, cat:'clinical', name:'Lọc máu điều hòa HA', formula:['Kd','Ao','VC'], action:'dye', comboId:null, cutscene:'urinary', desc:'Thận nhận máu giàu oxy trực tiếp từ ĐM chủ bụng để lọc.' },
+      { id:43, cat:'clinical', name:'Cấp cứu ngừng tim', formula:['Rb','Ht','Ao','Cb'], action:'pump', comboId:null, cutscene:'circ', desc:'Ép tim ngoài lồng ngực đẩy máu tạm thời lên nuôi não.' },
+      { id:44, cat:'clinical', name:'Trào ngược dạ dày', formula:['Es','St','Dp'], action:'slice', comboId:null, cutscene:'digestive', desc:'Thoát vị khe cơ hoành làm acid dạ dày trào ngược lên thực quản.' },
+      { id:45, cat:'clinical', name:'Viêm tụy cấp & đường mật', formula:['Gb','Pn','Si'], action:'slice', comboId:null, cutscene:'digestive', desc:'Sỏi mật kẹt cơ vòng Oddi có thể kích hoạt enzyme tụy sớm.' },
+      { id:46, cat:'clinical', name:'Rối loạn tiền đình-tiểu não', formula:['Cb','Clb','Ey'], action:'shock', comboId:null, cutscene:'nervous', desc:'Phối hợp thị giác và tiểu não giúp giữ thăng bằng cơ thể.' },
+      { id:47, cat:'clinical', name:'Gãy xương sườn chọc phổi', formula:['Rb','Lg','Dp'], action:'xray', comboId:null, cutscene:'resp', desc:'Tràn khí màng phổi làm xẹp nhu mô phổi và khó thở cấp.' },
+      { id:48, cat:'clinical', name:'Đái tháo đường & chuyển hóa', formula:['Pn','Lv','Si'], action:'slice', comboId:null, cutscene:'digestive', desc:'Insulin từ tụy giúp gan và mô dự trữ glucose từ ruột non.' },
+      { id:49, cat:'clinical', name:'Phản xạ gân xương gối', formula:['Pt','Qd','Sc','Mn'], action:'shock', comboId:null, cutscene:'nervous', desc:'Gõ gân bánh chè -> kéo căng cơ tứ đầu -> tủy sống -> đá chân.' },
+      { id:50, cat:'clinical', name:'Siêu Hệ Sinh Tồn (Boss)', formula:['Cb','Ht','Lg','Lv','Kd'], action:'combine', comboId:'c20', cutscene:'circ', desc:'5 tạng sống còn: Não chỉ huy, Tim bơm, Phổi thở, Gan giải độc, Thận lọc.' },
+    ];
+
+    const COMBOS = [
+      { id:'c1', name:'Cơ tim tự nhịp', formula:'SA + My', sys:'circ' },
+      { id:'c2', name:'Bơm hô hấp cơ bản', formula:'Lg + Dp', sys:'resp' },
+      { id:'c3', name:'Đoạn tiêu hóa trên', formula:'Es + St', sys:'digestive' },
+      { id:'c4', name:'Hệ bài tiết mật', formula:'Lv + Gb', sys:'digestive' },
+      { id:'c5', name:'Đường thị giác', formula:'Ey + Cb', sys:'nervous' },
+      { id:'c6', name:'Hệ dẫn truyền tim', formula:'SA + AV + My', sys:'circ' },
+      { id:'c7', name:'Vòng tuần hoàn nhỏ', formula:'Ht + PA + Lg + PV', sys:'circ' },
+      { id:'c8', name:'Vòng tuần hoàn lớn', formula:'Ht + Ao + VC', sys:'circ' },
+      { id:'c9', name:'Cặp cơ đối kháng tay', formula:'Hm + Bi + Tr', sys:'skeletal' },
+      { id:'c10', name:'Cơ chế duỗi khớp gối', formula:'Fm + Pt + Tb + Qd', sys:'skeletal' },
+      { id:'c11', name:'Cây hô hấp hoàn chỉnh', formula:'Trk + Br + Lg + Dp', sys:'resp' },
+      { id:'c12', name:'Màng trao đổi khí', formula:'Av + Lg + PA + PV', sys:'resp' },
+      { id:'c13', name:'Hệ thần kinh trung ương', formula:'Cb + Clb + Bs + Sc', sys:'nervous' },
+      { id:'c14', name:'Cụm Gan - Mật - Tụy', formula:'Lv + Gb + Pn + Si', sys:'digestive' },
+      { id:'c15', name:'Ống tiêu hóa đầy đủ', formula:'Es + St + Si + Li', sys:'digestive' },
+      { id:'c16', name:'Hệ tiết niệu chuẩn', formula:'Kd + Ur + Bl', sys:'urinary' },
+      { id:'c17', name:'Cung phản xạ tủy', formula:'Sk + Sn + Sc + Mn + Bi', sys:'nervous' },
+      { id:'c18', name:'Trục stress Adrenaline', formula:'Cb + Ad + Ht', sys:'urinary' },
+      { id:'c19', name:'Điều hòa phế vị tim', formula:'Vn + SA + AV', sys:'nervous' },
+      { id:'c20', name:'5 Tạng Sống Còn', formula:'Cb + Ht + Lg + Lv + Kd', sys:'circ' },
+    ];
+
+    const STORY_CHAPTERS = [
+      { id:1, title:'Chương 1: Nhịp Đập & Hơi Thở', tag:'TIM - PHỔI', missionId:20,
+        text:'Bệnh nhân nam 22 tuổi nhập viện vì khó thở sau chạy marathon. Bác sĩ yêu cầu tái lập Vòng tuần hoàn nhỏ để kiểm tra quá trình trao đổi khí qua phổi.' },
+      { id:2, title:'Chương 2: Vận Động Viên & Khớp Gối', tag:'CƠ - XƯƠNG', missionId:23,
+        text:'Một cầu thủ bị đau mặt trước gối khi bật nhảy. Hãy ghép tổ hợp cơ tứ đầu đùi và các xương khớp gối để mô phỏng lực duỗi chân.' },
+      { id:3, title:'Chương 3: Phản Xạ Trong Tích Tắc', tag:'THẦN KINH - GIÁC QUAN', missionId:37,
+        text:'Bệnh nhân vô tình chạm vào bếp nóng và rụt tay lại ngay. Hãy mô phỏng cung phản xạ tủy để hiểu vì sao ta phản ứng trước cả khi cảm thấy đau!' },
+      { id:4, title:'Chương 4: Cơn Đau Hạ Sườn Phải', tag:'TIÊU HÓA - BÀI TIẾT', missionId:29,
+        text:'Sau bữa ăn nhiều dầu mỡ, bệnh nhân đau quặn bụng trên. Kiểm tra cụm Gan - Mật - Tụy và sự dẫn lưu dịch tiêu hóa xuống ruột non.' },
+      { id:5, title:'Chương 5: Hội Chẩn Tổng Hợp', tag:'SIÊU HỆ SINH TỒN', missionId:50,
+        text:'Ca bệnh đa cơ quan đòi hỏi sự phối hợp của 5 tạng sống còn: Não, Tim, Phổi, Gan và Thận. Hãy hoàn thành nhiệm vụ cuối cùng!' },
+    ];
+
+    const ACTION_LABELS = {
+      combine: 'Kết hợp', shock: 'Kích thích điện', pump: 'Bơm máu',
+      ventilate: 'Thông khí', xray: 'X-Quang', slice: 'Cắt lớp', dye: 'Nhuộm mạch', clear: 'Xóa bàn'
+    };
+
+    // =========================================================================
+    // 3. TRẠNG THÁI ỨNG DỤNG & LƯU TRỮ LOCALSTORAGE
+    // =========================================================================
+    const SAVE_KEY = 'pixel_anatomy_lab_v1';
+    let state = {
+      discovered: ['Ht', 'Lg', 'Cb'], // mở sẵn vài thẻ mẫu cho sinh động
+      completedMissions: [],
+      unlockedCombos: [],
+      quizBest: 0,
+      soundOn: true,
+    };
+
+    let ui = {
+      activeTab: 'lab',
+      sideTab: 'organs',
+      sysFilter: 'all',
+      missionFilter: 'all',
+      search: '',
+      selectedOrganId: 'Ht',
+      benchOrgans: [], // array of organ ids on bench
+      activeMissionId: null, // for hint glow
+      xrayMode: false,
+      sliceMode: false,
+      dyeMode: false,
+      fxType: null, // 'shock' | 'pump' | 'ventilate' | 'combine'
+      fxTimer: 0,
+      lastMission: null,
+      quizScore: 0,
+      quizCombo: 0,
+      currentQuiz: null,
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+    function saveState() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO API — ÂM THANH 8-BIT CHIPTUNE
+    // =========================================================================
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, dur, type = 'square', gainVal = 0.06, delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const t = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(gainVal, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur);
+    }
+
+    const SFX = {
+      blip: () => playTone(660, 0.06, 'square', 0.04),
+      drop: () => { playTone(320, 0.06, 'triangle', 0.06); playTone(520, 0.08, 'triangle', 0.05, 0.04); },
+      shock: () => { playTone(980, 0.08, 'sawtooth', 0.05); playTone(440, 0.1, 'sawtooth', 0.04, 0.06); playTone(1240, 0.08, 'square', 0.04, 0.12); },
+      pump: () => { playTone(110, 0.12, 'sine', 0.14); playTone(85, 0.16, 'sine', 0.12, 0.16); },
+      ventilate: () => { playTone(260, 0.15, 'triangle', 0.05); playTone(340, 0.2, 'triangle', 0.04, 0.1); },
+      error: () => { playTone(190, 0.14, 'sawtooth', 0.06); playTone(140, 0.18, 'sawtooth', 0.05, 0.12); },
+      win: () => {
+        [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.16, 'square', 0.05, i * 0.09));
+      }
+    };
+
+    // =========================================================================
+    // 5. TOAST NOTIFICATION
+    // =========================================================================
+    function showToast(msg, color = 'cyan') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        cyan: 'border-cyan-400 text-cyan-200',
+        green: 'border-emerald-400 text-emerald-200',
+        amber: 'border-amber-400 text-amber-200',
+        rose: 'border-rose-400 text-rose-200',
+      };
+      el.className = `toast-anim pixel-panel px-3 py-1.5 text-xs font-mono ${colors[color] || colors.cyan}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2800);
+    }
+
+    // =========================================================================
+    // 6. VẼ SPRITE PIXEL-ART THỦ CÔNG TRÊN CANVAS
+    // =========================================================================
+    function drawPixelOrgan(ctx, organId, cx, cy, size, opts = {}) {
+      const o = ORGAN_MAP[organId];
+      if (!o) return;
+      const color = opts.xray ? '#e2e8f0' : SYSTEMS[o.sys].color;
+      const px = Math.max(2, Math.floor(size / 8));
+      ctx.save();
+      ctx.translate(Math.round(cx), Math.round(cy));
+
+      // Glow aura when active
+      if (opts.glow) {
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.2;
+        ctx.fillRect(-size * 0.7, -size * 0.7, size * 1.4, size * 1.4);
+        ctx.globalAlpha = 1;
+      }
+
+      const r = (x, y, w, h, c) => {
+        ctx.fillStyle = c || color;
+        ctx.fillRect(Math.round(x * px), Math.round(y * px), Math.round(w * px), Math.round(h * px));
+      };
+
+      // Pixel art theo hệ cơ quan
+      if (organId === 'Ht' || organId === 'My' || organId === 'SA' || organId === 'AV') {
+        r(-3, -2, 2, 2, color); r(1, -2, 2, 2, color);
+        r(-4, -1, 8, 3, color); r(-3, 2, 6, 1, color); r(-2, 3, 4, 1, color); r(-1, 4, 2, 1, color);
+        r(-2, -1, 1, 1, '#ffe4e6');
+        if (organId === 'SA') r(1, -2, 2, 2, '#fbbf24');
+        if (organId === 'AV') r(0, 0, 2, 2, '#fbbf24');
+      } else if (organId === 'Lg' || organId === 'Av') {
+        r(-1, -4, 2, 3, '#67e8f9');
+        r(-4, -2, 3, 5, color); r(-3, 3, 2, 1, color);
+        r(1, -2, 3, 5, color); r(1, 3, 2, 1, color);
+        if (organId === 'Av') { r(-3, 0, 1, 1, '#fef08a'); r(2, 1, 1, 1, '#fef08a'); }
+      } else if (organId === 'Cb' || organId === 'Clb' || organId === 'Bs') {
+        r(-3, -3, 6, 4, color); r(-4, -2, 8, 2, color); r(-2, 1, 4, 1, color);
+        r(-1, 2, 2, 2, '#fef08a');
+        r(-2, -2, 1, 2, '#78350f'); r(1, -2, 1, 2, '#78350f');
+      } else if (organId === 'Kd' || organId === 'Ur' || organId === 'Bl') {
+        r(-3, -2, 3, 4, color); r(-2, -3, 2, 6, color);
+        r(1, -2, 2, 4, color); r(0, -1, 1, 2, '#070a0f');
+        if (organId === 'Bl') { r(-3, -2, 6, 4, color); r(-2, 2, 4, 1, color); }
+      } else if (organId === 'Lv' || organId === 'Gb' || organId === 'St' || organId === 'Pn') {
+        r(-4, -2, 7, 3, color); r(-4, 1, 4, 2, color);
+        if (organId === 'Gb') r(1, 1, 2, 2, '#bef264');
+        if (organId === 'St') { r(-3, -2, 2, 4, color); r(-1, 1, 4, 2, color); }
+      } else if (o.sys === 'skeletal') {
+        r(-2, -4, 4, 2, color); r(-1, -2, 2, 4, color); r(-2, 2, 4, 2, color);
+        r(-1, -3, 2, 1, '#f8fafc');
+      } else {
+        // Generic clean medical pixel badge
+        r(-3, -3, 6, 6, color);
+        r(-2, -2, 4, 4, '#090c12');
+        r(-1, -1, 2, 2, color);
+      }
+
+      // Label below sprite
+      ctx.fillStyle = '#090c12';
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(-18, size * 0.56, 36, 13);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-18, size * 0.56, 36, 13);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(organId, 0, size * 0.56 + 7);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 7. RENDER UI: HEADER STATS, SIDEBAR, GRID, INFO PANEL
+    // =========================================================================
+    function updateStats() {
+      document.getElementById('stat-organs').textContent = `${state.discovered.length}/48`;
+      document.getElementById('stat-combos').textContent = `${state.unlockedCombos.length}/20`;
+      document.getElementById('stat-missions').textContent = `${state.completedMissions.length}/50`;
+      const pct = Math.round((state.completedMissions.length / 50) * 100);
+      document.getElementById('mission-pct').textContent = `${pct}%`;
+      document.getElementById('mission-bar').style.width = `${pct}%`;
+      document.getElementById('quiz-best').textContent = state.quizBest;
+    }
+
+    function renderSystemFilters() {
+      const el = document.getElementById('system-filters');
+      el.innerHTML = Object.entries(SYSTEMS).map(([k, v]) => {
+        const active = ui.sysFilter === k;
+        return `<button data-sys="${k}" class="sys-btn pixel-btn text-[10px] px-2 py-0.5 font-semibold"
+          style="border-color:${active ? v.color : '#23314a'}; color:${active ? v.color : '#cbd5e1'}; background:${active ? 'rgba(255,255,255,0.06)' : '#101622'}">
+          ${v.short}
+        </button>`;
+      }).join('');
+      el.querySelectorAll('.sys-btn').forEach(btn => {
+        btn.onclick = () => { ui.sysFilter = btn.dataset.sys; SFX.blip(); renderSystemFilters(); renderOrganGrid(); renderSideList(); };
+      });
+    }
+
+    function getHintIds() {
+      if (!ui.activeMissionId) return [];
+      const m = MISSIONS.find(x => x.id === ui.activeMissionId);
+      return m ? m.formula : [];
+    }
+
+    function renderOrganGrid() {
+      const grid = document.getElementById('organ-grid');
+      const hints = getHintIds();
+      const q = ui.search.trim().toLowerCase();
+      const filtered = ORGANS.filter(o => {
+        if (ui.sysFilter !== 'all' && o.sys !== ui.sysFilter) return false;
+        if (q && !(`${o.id} ${o.name} ${o.lat}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      grid.innerHTML = filtered.map(o => {
+        const col = SYSTEMS[o.sys].color;
+        const isSel = ui.selectedOrganId === o.id;
+        const isHint = hints.includes(o.id);
+        const isDisc = state.discovered.includes(o.id);
+        return `
+          <div draggable="true" data-id="${o.id}"
+            class="organ-card p-1.5 flex flex-col justify-between min-h-[54px] ${isSel ? 'selected-card' : ''} ${isHint ? 'hint-glow' : ''}"
+            style="--card-color:${col}">
+            <div class="flex items-center justify-between text-[9px] font-mono leading-none">
+              <span class="text-slate-400">${o.n}</span>
+              <span style="color:${col}">${isDisc ? '●' : '○'}</span>
+            </div>
+            <div class="text-sm font-bold leading-tight text-center" style="color:${col}">${o.id}</div>
+            <div class="text-[9px] text-slate-300 text-center truncate leading-tight">${o.name}</div>
+          </div>`;
+      }).join('');
+
+      grid.querySelectorAll('.organ-card').forEach(card => {
+        const id = card.dataset.id;
+        card.onclick = () => selectOrgan(id);
+        card.ondblclick = () => addOrganToBench(id);
+        card.ondragstart = e => { e.dataTransfer.setData('text/plain', id); SFX.blip(); };
+      });
+    }
+
+    function renderSideList() {
+      const box = document.getElementById('side-list');
+      const countEl = document.getElementById('side-count');
+      if (ui.sideTab === 'organs') {
+        const q = ui.search.trim().toLowerCase();
+        const items = ORGANS.filter(o => (ui.sysFilter === 'all' || o.sys === ui.sysFilter) && (!q || `${o.id} ${o.name}`.toLowerCase().includes(q)));
+        countEl.textContent = items.length;
+        box.innerHTML = items.map(o => `
+          <button data-id="${o.id}" class="side-org w-full flex items-center justify-between px-2 py-1 text-[11px] border border-slate-800 hover:border-cyan-500/60 bg-[#0b1019] text-left">
+            <span><b style="color:${SYSTEMS[o.sys].color}" class="font-mono mr-1.5">${o.id}</b>${o.name}</span>
+            <span class="text-[10px] text-cyan-400 font-mono">+</span>
+          </button>`).join('');
+        box.querySelectorAll('.side-org').forEach(b => {
+          b.onclick = () => { selectOrgan(b.dataset.id); addOrganToBench(b.dataset.id); };
+        });
+      } else {
+        const unlocked = COMBOS.filter(c => state.unlockedCombos.includes(c.id));
+        countEl.textContent = `${unlocked.length}/20`;
+        box.innerHTML = unlocked.length === 0
+          ? `<div class="text-[11px] font-mono text-slate-500 p-2 text-center">Chưa mở khóa cụm nào.</div>`
+          : unlocked.map(c => `<div class="px-2 py-1 border border-purple-500/40 bg-purple-950/20 text-[11px]">
+              <div class="font-bold text-purple-200">${c.name}</div>
+              <div class="font-mono text-[10px] text-slate-400">${c.formula}</div>
+            </div>`).join('');
+      }
+    }
+
+    function renderMissionList() {
+      const box = document.getElementById('mission-list');
+      const items = MISSIONS.filter(m => {
+        const done = state.completedMissions.includes(m.id);
+        if (ui.missionFilter === 'done') return done;
+        if (ui.missionFilter === 'todo') return !done;
+        if (['basic', 'combo', 'clinical'].includes(ui.missionFilter)) return m.cat === ui.missionFilter;
+        return true;
+      });
+      box.innerHTML = items.map(m => {
+        const done = state.completedMissions.includes(m.id);
+        const active = ui.activeMissionId === m.id;
+        return `
+          <div class="p-2 border ${done ? 'border-emerald-500/50 bg-emerald-950/20' : active ? 'border-amber-400 bg-amber-950/25' : 'border-slate-800 bg-[#0b1019]'} space-y-1">
+            <div class="flex items-start justify-between gap-1">
+              <div class="text-[11px] font-bold ${done ? 'text-emerald-300' : 'text-slate-100'} leading-tight">
+                ${done ? '✔' : '○'} #${m.id} ${m.name}
+              </div>
+              <button data-hint="${m.id}" class="hint-btn pixel-btn text-[9px] px-1.5 py-0.5 text-amber-300 shrink-0">Gợi ý</button>
+            </div>
+            <div class="text-[10px] font-mono text-cyan-300/90">
+              ${m.formula.join(' + ')} <span class="text-slate-500">→</span> <span class="text-amber-300">${ACTION_LABELS[m.action]}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      box.querySelectorAll('.hint-btn').forEach(btn => {
+        btn.onclick = () => {
+          const id = parseInt(btn.dataset.hint, 10);
+          activateMissionHint(id);
+        };
+      });
+    }
+
+    function activateMissionHint(missionId) {
+      const m = MISSIONS.find(x => x.id === missionId);
+      if (!m) return;
+      ui.activeMissionId = m.id;
+      ui.sysFilter = 'all';
+      document.getElementById('active-mission-banner').classList.remove('hidden');
+      document.getElementById('active-mission-text').textContent = `#${m.id} ${m.name}: ${m.formula.join(' + ')} → ${ACTION_LABELS[m.action]}`;
+      SFX.blip();
+      renderSystemFilters();
+      renderOrganGrid();
+      renderMissionList();
+    }
+
+    function selectOrgan(id) {
+      ui.selectedOrganId = id;
+      if (!state.discovered.includes(id)) {
+        state.discovered.push(id);
+        saveState();
+        updateStats();
+      }
+      SFX.blip();
+      renderOrganGrid();
+      renderInfoPanel();
+    }
+
+    function renderInfoPanel() {
+      const o = ORGAN_MAP[ui.selectedOrganId];
+      if (!o) return;
+      const sys = SYSTEMS[o.sys];
+      const badge = document.getElementById('info-system-badge');
+      badge.textContent = sys.name;
+      badge.style.color = sys.color;
+      badge.style.borderColor = sys.color;
+
+      const box = document.getElementById('info-content');
+      box.innerHTML = `
+        <div class="flex items-center gap-3 pb-2 border-b border-line">
+          <div class="w-12 h-12 bg-[#090c12] border-2 flex items-center justify-center font-mono font-bold text-lg shrink-0" style="border-color:${sys.color}; color:${sys.color}">
+            ${o.id}
+          </div>
+          <div>
+            <div class="text-sm font-bold text-slate-100">${o.name}</div>
+            <div class="text-[11px] font-mono italic text-slate-400">${o.lat}</div>
+          </div>
+        </div>
+        <div class="space-y-2 leading-relaxed">
+          <div><b class="text-cyan-300">Vị trí giải phẫu:</b> <span class="text-slate-200">${o.loc}</span></div>
+          <div><b class="text-emerald-300">Chức năng chính:</b> <span class="text-slate-200">${o.fn}</span></div>
+          <div><b class="text-rose-300">Mạch / Thần kinh:</b> <span class="text-slate-200">${o.nv}</span></div>
+          <div class="p-2 bg-[#090c12] border border-amber-500/40 text-amber-200">
+            <b>💡 Mẹo nhớ lâm sàng:</b> ${o.tip}
+          </div>
+        </div>
+      `;
+
+      const replayBtn = document.getElementById('btn-replay-cutscene');
+      if (ui.lastMission) replayBtn.classList.remove('hidden');
+      else replayBtn.classList.add('hidden');
+    }
+
+    function addOrganToBench(id) {
+      if (!ORGAN_MAP[id]) return;
+      if (ui.benchOrgans.includes(id)) {
+        showToast(`${ORGAN_MAP[id].name} (${id}) đã có trên bàn.`, 'amber');
+        return;
+      }
+      if (ui.benchOrgans.length >= 8) {
+        showToast('Bàn giải phẫu tối đa 8 cấu trúc cùng lúc!', 'rose');
+        SFX.error();
+        return;
+      }
+      ui.benchOrgans.push(id);
+      if (!state.discovered.includes(id)) {
+        state.discovered.push(id);
+        saveState();
+        updateStats();
+      }
+      SFX.drop();
+      renderPlacedChips();
+      updateVitals();
+    }
+
+    function removeOrganFromBench(id) {
+      ui.benchOrgans = ui.benchOrgans.filter(x => x !== id);
+      SFX.blip();
+      renderPlacedChips();
+      updateVitals();
+    }
+
+    function renderPlacedChips() {
+      const box = document.getElementById('placed-chips');
+      box.innerHTML = ui.benchOrgans.map(id => {
+        const o = ORGAN_MAP[id];
+        const col = SYSTEMS[o.sys].color;
+        return `<button data-rm="${id}" class="pointer-events-auto px-1.5 py-0.5 text-[10px] font-mono bg-[#090c12]/90 border flex items-center gap-1 hover:bg-rose-950/60" style="border-color:${col}; color:${col}">
+          ${id} <span class="text-slate-400">×</span>
+        </button>`;
+      }).join('');
+      box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => removeOrganFromBench(b.dataset.rm));
+    }
+
+    function updateVitals() {
+      const count = ui.benchOrgans.length;
+      document.getElementById('vital-count').textContent = count;
+      const hasHeart = ui.benchOrgans.includes('Ht') || ui.benchOrgans.includes('SA');
+      const hasLung = ui.benchOrgans.includes('Lg') || ui.benchOrgans.includes('Av');
+      const hasAd = ui.benchOrgans.includes('Ad');
+      document.getElementById('vital-bpm').textContent = hasAd ? 118 : hasHeart ? 76 : 72;
+      document.getElementById('vital-spo2').textContent = hasLung ? 99 : 97;
+
+      const statusEl = document.getElementById('bench-status');
+      if (count === 0) {
+        statusEl.textContent = 'Chờ mẫu';
+        statusEl.className = 'px-1.5 py-0.5 bg-slate-800 text-slate-300 border border-slate-700';
+      } else {
+        statusEl.textContent = `Đang nạp ${count} mẫu`;
+        statusEl.className = 'px-1.5 py-0.5 bg-cyan-950 text-cyan-200 border border-cyan-500/60';
+      }
+    }
+
+    // =========================================================================
+    // 8. KIỂM TRA NHIỆM VỤ & HIỆU ỨNG BÀN GIẢI PHẪU
+    // =========================================================================
+    function handleMedicalAction(action) {
+      if (action === 'clear') {
+        ui.benchOrgans = [];
+        ui.fxType = null;
+        ui.fxTimer = 0;
+        renderPlacedChips();
+        updateVitals();
+        SFX.blip();
+        showToast('Đã dọn sạch bàn giải phẫu.', 'cyan');
+        return;
+      }
+      if (action === 'xray') { ui.xrayMode = !ui.xrayMode; SFX.blip(); showToast(ui.xrayMode ? 'Bật chế độ X-Quang' : 'Tắt X-Quang', 'cyan'); return; }
+      if (action === 'slice') { ui.sliceMode = !ui.sliceMode; SFX.blip(); showToast(ui.sliceMode ? 'Bật chế độ Cắt lớp' : 'Tắt Cắt lớp', 'cyan'); }
+      if (action === 'dye') { ui.dyeMode = !ui.dyeMode; SFX.blip(); showToast(ui.dyeMode ? 'Bật chế độ Nhuộm mạch' : 'Tắt Nhuộm mạch', 'amber'); }
+
+      if (action === 'shock') SFX.shock();
+      else if (action === 'pump') SFX.pump();
+      else if (action === 'ventilate') SFX.ventilate();
+      else SFX.drop();
+
+      ui.fxType = action;
+      ui.fxTimer = 60;
+
+      if (ui.benchOrgans.length === 0) {
+        showToast('Hãy kéo ít nhất 1 cơ quan lên bàn trước!', 'amber');
+        return;
+      }
+
+      // Kiểm tra khớp nhiệm vụ (tập hợp trùng khớp hoàn toàn)
+      const setStr = [...ui.benchOrgans].sort().join(',');
+      const matched = MISSIONS.find(m =>
+        m.action === action && [...m.formula].sort().join(',') === setStr
+      );
+
+      if (matched) {
+        const isNew = !state.completedMissions.includes(matched.id);
+        if (isNew) {
+          state.completedMissions.push(matched.id);
+          if (matched.comboId && !state.unlockedCombos.includes(matched.comboId)) {
+            state.unlockedCombos.push(matched.comboId);
+          }
+          saveState();
+          updateStats();
+          renderMissionList();
+          renderSideList();
+          renderAtlas();
+        }
+        ui.lastMission = matched;
+        renderInfoPanel();
+        SFX.win();
+        const st = document.getElementById('bench-status');
+        st.textContent = `Hoàn thành NV #${matched.id}!`;
+        st.className = 'px-1.5 py-0.5 bg-emerald-950 text-emerald-200 border border-emerald-400';
+        showToast(`✔ Hoàn thành NV #${matched.id}: ${matched.name}`, 'green');
+        playCutscene(matched);
+      } else {
+        // Check if formula matches but wrong action
+        const formulaOnly = MISSIONS.find(m => [...m.formula].sort().join(',') === setStr);
+        if (formulaOnly) {
+          showToast(`Gần đúng! Hãy thử thao tác: "${ACTION_LABELS[formulaOnly.action]}"`, 'amber');
+        } else if (action === 'combine') {
+          showToast('Tổ hợp này chưa khớp nhiệm vụ nào. Xem gợi ý ở cột trái!', 'rose');
+          SFX.error();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 9. VÒNG LẶP RENDER HTML5 CANVAS — BÀN GIẢI PHẪU
+    // =========================================================================
+    const benchCanvas = document.getElementById('bench-canvas');
+    const bctx = benchCanvas.getContext('2d');
+    let benchTick = 0;
+
+    function resizeBench() {
+      const rect = benchCanvas.parentElement.getBoundingClientRect();
+      benchCanvas.width = Math.max(300, Math.floor(rect.width));
+      benchCanvas.height = Math.max(240, Math.floor(rect.height));
+    }
+
+    function drawBench() {
+      benchTick++;
+      const W = benchCanvas.width;
+      const H = benchCanvas.height;
+
+      // Background
+      bctx.fillStyle = ui.xrayMode ? '#030508' : '#070a0f';
+      bctx.fillRect(0, 0, W, H);
+
+      // Pixel Grid & Ruler
+      bctx.strokeStyle = ui.xrayMode ? 'rgba(226,232,240,0.08)' : 'rgba(34,211,238,0.08)';
+      bctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 24) {
+        bctx.beginPath(); bctx.moveTo(x, 0); bctx.lineTo(x, H); bctx.stroke();
+      }
+      for (let y = 0; y < H; y += 24) {
+        bctx.beginPath(); bctx.moveTo(0, y); bctx.lineTo(W, y); bctx.stroke();
+      }
+
+      // Human Silhouette (minimal pixel style in center background)
+      const cx = W / 2, cy = H / 2 + 8;
+      bctx.fillStyle = ui.xrayMode ? 'rgba(226,232,240,0.14)' : 'rgba(34,211,238,0.07)';
+      bctx.fillRect(cx - 16, cy - 82, 32, 32); // head
+      bctx.fillRect(cx - 8, cy - 50, 16, 10);  // neck
+      bctx.fillRect(cx - 42, cy - 40, 84, 72); // torso
+      bctx.fillRect(cx - 62, cy - 36, 18, 68); // left arm
+      bctx.fillRect(cx + 44, cy - 36, 18, 68); // right arm
+      bctx.fillRect(cx - 32, cy + 32, 24, 68); // left leg
+      bctx.fillRect(cx + 8, cy + 32, 24, 68);  // right leg
+
+      // Subtle scanner line
+      const scanY = (benchTick * 1.6) % H;
+      bctx.fillStyle = ui.xrayMode ? 'rgba(226,232,240,0.08)' : 'rgba(34,211,238,0.09)';
+      bctx.fillRect(0, scanY, W, 3);
+
+      // Draw placed organs & connecting vessels/nerves
+      const n = ui.benchOrgans.length;
+      if (n === 0) {
+        bctx.fillStyle = 'rgba(148,163,184,0.55)';
+        bctx.font = '12px "JetBrains Mono", monospace';
+        bctx.textAlign = 'center';
+        bctx.fillText('KÉO THẢ HOẶC NHẤP ĐÚP CƠ QUAN VÀO ĐÂY', cx, cy + 4);
+      } else {
+        const pts = ui.benchOrgans.map((id, i) => {
+          const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+          const rx = n === 1 ? 0 : Math.min(W * 0.31, 130);
+          const ry = n === 1 ? 0 : Math.min(H * 0.28, 80);
+          return { id, x: cx + Math.cos(angle) * rx, y: cy + Math.sin(angle) * ry };
+        });
+
+        // Draw connections (enhanced in dye / fx modes)
+        if (pts.length > 1) {
+          for (let i = 0; i < pts.length; i++) {
+            const a = pts[i], b = pts[(i + 1) % pts.length];
+            bctx.strokeStyle = ui.dyeMode ? '#fb923c' : ui.fxType === 'shock' ? '#fbbf24' : 'rgba(34,211,238,0.45)';
+            bctx.lineWidth = ui.dyeMode || ui.fxTimer > 0 ? 3 : 1.5;
+            bctx.beginPath();
+            bctx.moveTo(a.x, a.y);
+            bctx.lineTo(b.x, b.y);
+            bctx.stroke();
+
+            // Moving particle along link
+            const t = ((benchTick * 0.03) + i * 0.2) % 1;
+            const px = a.x + (b.x - a.x) * t;
+            const py = a.y + (b.y - a.y) * t;
+            bctx.fillStyle = ui.fxType === 'pump' ? '#fb7185' : ui.fxType === 'ventilate' ? '#22d3ee' : '#fbbf24';
+            bctx.fillRect(px - 3, py - 3, 6, 6);
+          }
+        }
+
+        // Draw each organ sprite
+        pts.forEach(p => {
+          drawPixelOrgan(bctx, p.id, p.x, p.y, 44, {
+            xray: ui.xrayMode,
+            glow: ui.fxTimer > 0 || ui.sliceMode
+          });
+        });
+      }
+
+      if (ui.fxTimer > 0) {
+        ui.fxTimer--;
+        if (ui.fxType === 'shock') {
+          bctx.strokeStyle = '#fbbf24';
+          bctx.lineWidth = 2;
+          bctx.beginPath();
+          for (let x = 20; x < W - 20; x += 28) {
+            const y = cy + (Math.random() - 0.5) * 90;
+            if (x === 20) bctx.moveTo(x, y); else bctx.lineTo(x, y);
+          }
+          bctx.stroke();
+        }
+      }
+
+      requestAnimationFrame(drawBench);
+    }
+
+    // =========================================================================
+    // 10. CUTSCENE PIXEL ANIMATION TOÀN MÀN HÌNH
+    // =========================================================================
+    let cutsceneAnimId = null;
+    let cutsceneProgress = 0;
+    let activeCutsceneMission = null;
+    const csCanvas = document.getElementById('cutscene-canvas');
+    const cctx = csCanvas.getContext('2d');
+
+    function playCutscene(mission) {
+      activeCutsceneMission = mission;
+      cutsceneProgress = 0;
+      const overlay = document.getElementById('cutscene-overlay');
+      overlay.classList.remove('hidden');
+      document.getElementById('cutscene-title').textContent = `NV #${mission.id}: ${mission.name}`;
+      document.getElementById('cutscene-subtitle').textContent = `${mission.formula.join(' + ')} → ${mission.desc}`;
+      csCanvas.width = csCanvas.parentElement.clientWidth || window.innerWidth;
+      csCanvas.height = csCanvas.parentElement.clientHeight || window.innerHeight - 130;
+
+      if (cutsceneAnimId) cancelAnimationFrame(cutsceneAnimId);
+      const loop = () => {
+        cutsceneProgress += 0.65;
+        document.getElementById('cutscene-progress').style.width = `${Math.min(100, cutsceneProgress)}%`;
+        renderCutsceneFrame(mission, cutsceneProgress);
+        if (cutsceneProgress < 100) {
+          cutsceneAnimId = requestAnimationFrame(loop);
+        } else {
+          setTimeout(closeCutscene, 350);
+        }
+      };
+      cutsceneAnimId = requestAnimationFrame(loop);
+    }
+
+    function renderCutsceneFrame(mission, p) {
+      const W = csCanvas.width, H = csCanvas.height;
+      const cx = W / 2, cy = H / 2;
+      cctx.fillStyle = '#04060a';
+      cctx.fillRect(0, 0, W, H);
+
+      // Stars / data particles
+      cctx.fillStyle = 'rgba(34,211,238,0.22)';
+      for (let i = 0; i < 24; i++) {
+        const sx = ((i * 97 + p * 3) % W);
+        const sy = ((i * 53) % H);
+        cctx.fillRect(sx, sy, 3, 3);
+      }
+
+      // Draw formula sprites moving toward center and merging
+      const spread = Math.max(0, (1 - p / 55)) * Math.min(W * 0.28, 220);
+      mission.formula.forEach((id, i) => {
+        const ang = (Math.PI * 2 * i) / mission.formula.length + (p * 0.04);
+        const x = cx + Math.cos(ang) * spread;
+        const y = cy + Math.sin(ang) * (spread * 0.55);
+        drawPixelOrgan(cctx, id, x, y, 56, { glow: true });
+      });
+
+      // Burst flash at merge
+      if (p > 50 && p < 75) {
+        cctx.strokeStyle = '#fbbf24';
+        cctx.lineWidth = 3;
+        cctx.beginPath();
+        cctx.arc(cx, cy, (p - 50) * 9, 0, Math.PI * 2);
+        cctx.stroke();
+      }
+
+      // Big centered title at end
+      if (p > 58) {
+        cctx.fillStyle = '#f8fafc';
+        cctx.font = 'bold 24px "Chakra Petch", monospace';
+        cctx.textAlign = 'center';
+        cctx.fillText(mission.name.toUpperCase(), cx, cy + 95);
+        cctx.fillStyle = '#22d3ee';
+        cctx.font = 'bold 14px "JetBrains Mono", monospace';
+        cctx.fillText(mission.formula.join('  +  '), cx, cy + 120);
+      }
+    }
+
+    function closeCutscene() {
+      if (cutsceneAnimId) cancelAnimationFrame(cutsceneAnimId);
+      document.getElementById('cutscene-overlay').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 11. TAB SỔ CƠ QUAN (ATLAS) & TRẮC NGHIỆM NHANH
+    // =========================================================================
+    function renderAtlas() {
+      const sysProg = document.getElementById('atlas-system-progress');
+      sysProg.innerHTML = Object.entries(SYSTEMS).filter(([k]) => k !== 'all').map(([k, v]) => {
+        const all = ORGANS.filter(o => o.sys === k);
+        const disc = all.filter(o => state.discovered.includes(o.id)).length;
+        const pct = Math.round((disc / all.length) * 100);
+        return `<div class="pixel-panel p-2 space-y-1">
+          <div class="flex justify-between text-[11px] font-bold">
+            <span style="color:${v.color}">${v.short}</span>
+            <span class="font-mono text-slate-400">${disc}/${all.length}</span>
+          </div>
+          <div class="h-1.5 bg-[#090c12] border border-slate-700">
+            <div class="h-full" style="width:${pct}%; background:${v.color}"></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('atlas-combos-grid').innerHTML = COMBOS.map(c => {
+        const unlocked = state.unlockedCombos.includes(c.id);
+        return `<div class="p-2 border ${unlocked ? 'border-purple-400 bg-purple-950/25' : 'border-slate-800 bg-[#0b1019] opacity-60'}">
+          <div class="text-xs font-bold ${unlocked ? 'text-purple-200' : 'text-slate-400'}">${unlocked ? '✔' : '🔒'} ${c.name}</div>
+          <div class="text-[10px] font-mono text-slate-400 mt-0.5">${c.formula}</div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('atlas-organs-grid').innerHTML = ORGANS.map(o => {
+        const disc = state.discovered.includes(o.id);
+        const col = SYSTEMS[o.sys].color;
+        return `<div class="p-2 border bg-[#0b1019] space-y-1" style="border-color:${disc ? col : '#1e293b'}">
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-bold text-sm" style="color:${col}">${o.id}</span>
+            <span class="text-[10px] text-slate-500">#${o.n}</span>
+          </div>
+          <div class="text-xs font-bold text-slate-100">${o.name}</div>
+          <div class="text-[10px] font-mono italic text-slate-400">${o.lat}</div>
+          <div class="text-[10px] text-slate-300 leading-snug">${o.fn}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function startQuiz() {
+      ui.quizScore = 0;
+      ui.quizCombo = 0;
+      document.getElementById('quiz-modal').classList.remove('hidden');
+      nextQuizQuestion();
+    }
+
+    function nextQuizQuestion() {
+      document.getElementById('quiz-feedback').textContent = '';
+      document.getElementById('btn-next-quiz').classList.add('hidden');
+      const correct = ORGANS[Math.floor(Math.random() * ORGANS.length)];
+      const pool = ORGANS.filter(o => o.id !== correct.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [correct, ...pool].sort(() => Math.random() - 0.5);
+      ui.currentQuiz = correct;
+
+      document.getElementById('quiz-score').textContent = ui.quizScore;
+      document.getElementById('quiz-combo').textContent = ui.quizCombo;
+      document.getElementById('quiz-question').textContent = `Cơ quan nào có chức năng: "${correct.fn}"?`;
+
+      const box = document.getElementById('quiz-options');
+      box.innerHTML = opts.map(o => `<button data-ans="${o.id}" class="quiz-opt pixel-btn px-3 py-2 text-left text-xs font-mono text-slate-100">
+        <b>${o.id}</b> — ${o.name} (${o.lat})
+      </button>`).join('');
+
+      box.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.onclick = () => {
+          const ok = btn.dataset.ans === correct.id;
+          box.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+          if (ok) {
+            ui.quizScore += 10 + ui.quizCombo * 2;
+            ui.quizCombo++;
+            if (ui.quizScore > state.quizBest) { state.quizBest = ui.quizScore; saveState(); updateStats(); }
+            btn.classList.add('border-emerald-400', 'bg-emerald-950/60');
+            document.getElementById('quiz-feedback').innerHTML = `<span class="text-emerald-300">✔ Chính xác! Mẹo: ${correct.tip}</span>`;
+            SFX.win();
+          } else {
+            ui.quizCombo = 0;
+            btn.classList.add('border-rose-400', 'bg-rose-950/60');
+            document.getElementById('quiz-feedback').innerHTML = `<span class="text-rose-300">✕ Sai rồi! Đáp án đúng là ${correct.name} (${correct.id}).</span>`;
+            SFX.error();
+          }
+          document.getElementById('quiz-score').textContent = ui.quizScore;
+          document.getElementById('quiz-combo').textContent = ui.quizCombo;
+          document.getElementById('btn-next-quiz').classList.remove('hidden');
+        };
+      });
+    }
+
+    // =========================================================================
+    // 12. TAB CỐT TRUYỆN (5 CHƯƠNG LÂM SÀNG)
+    // =========================================================================
+    function renderStory() {
+      const box = document.getElementById('story-chapters');
+      box.innerHTML = STORY_CHAPTERS.map(ch => {
+        const done = state.completedMissions.includes(ch.missionId);
+        return `<div class="pixel-panel p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${done ? 'border-emerald-500/50' : ''}">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-mono px-1.5 py-0.5 bg-[#090c12] border border-cyan-500/50 text-cyan-300">${ch.tag}</span>
+              ${done ? '<span class="text-[10px] font-mono text-emerald-300">✔ Đã hoàn thành</span>' : ''}
+            </div>
+            <h3 class="text-sm font-bold text-slate-100">${ch.title}</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">${ch.text}</p>
+          </div>
+          <button data-mid="${ch.missionId}" class="story-go pixel-btn px-3 py-2 text-xs font-bold text-amber-200 border-amber-400/60 bg-amber-950/35 shrink-0">
+            Đưa ca này vào Phòng Lab →
+          </button>
+        </div>`;
+      }).join('');
+      box.querySelectorAll('.story-go').forEach(btn => {
+        btn.onclick = () => {
+          switchTab('lab');
+          activateMissionHint(parseInt(btn.dataset.mid, 10));
+        };
+      });
+    }
+
+    // =========================================================================
+    // 13. TÍCH HỢP HỎI GEMINI (GEMINI API + FALLBACK CỤC BỘ)
+    // =========================================================================
+    async function askGemini(promptText) {
+      const msgBox = document.getElementById('gemini-messages');
+      const addMsg = (role, html) => {
+        const d = document.createElement('div');
+        d.className = role === 'user'
+          ? 'p-2 bg-cyan-950/40 border border-cyan-500/40 text-cyan-100'
+          : 'p-2 bg-[#090c12] border border-amber-500/30 text-slate-200 leading-relaxed';
+        d.innerHTML = html;
+        msgBox.appendChild(d);
+        msgBox.scrollTop = msgBox.scrollHeight;
+        return d;
+      };
+
+      addMsg('user', `<b>Bạn:</b> ${promptText}`);
+      const loading = addMsg('ai', `<span class="text-amber-300">Gemini đang phân tích...</span><span class="cursor-blink">_</span>`);
+
+      const curOrgan = ORGAN_MAP[ui.selectedOrganId];
+      const sysPrompt = 'Bạn là giáo sư Giải phẫu học người, trả lời bằng tiếng Việt ngắn gọn (tối đa 5 dòng), chuẩn xác, dễ hiểu, có mẹo nhớ lâm sàng nếu phù hợp.';
+      const fullQuery = curOrgan
+        ? `Ngữ cảnh: sinh viên đang xem cơ quan ${curOrgan.name} (${curOrgan.lat}). Câu hỏi: ${promptText}`
+        : promptText;
+
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: fullQuery }] }],
+            systemInstruction: { parts: [{ text: sysPrompt }] }
+          })
+        });
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (text) {
+          loading.innerHTML = `<b class="text-amber-300">Gemini:</b> ${text.replace(/\n/g, '<br/>')}`;
+        } else {
+          throw new Error('Empty response');
+        }
+      } catch (e) {
+        // Fallback cục bộ hữu ích
+        loading.innerHTML = curOrgan
+          ? `<b class="text-amber-300">Trợ lý cục bộ:</b> <b>${curOrgan.name}</b> (${curOrgan.lat}): ${curOrgan.fn} <i>Mẹo nhớ:</i> ${curOrgan.tip}`
+          : `<b class="text-amber-300">Trợ lý cục bộ:</b> Hiện không kết nối được API Gemini. Bạn hãy chọn một cơ quan trên bảng để xem nhanh vị trí, chức năng và mẹo nhớ nhé!`;
+      }
+    }
+
+    // =========================================================================
+    // 14. ĐIỀU HƯỚNG TAB & GẮN SỰ KIỆN
+    // =========================================================================
+    function switchTab(tab) {
+      ui.activeTab = tab;
+      document.getElementById('view-lab').classList.toggle('hidden', tab !== 'lab');
+      document.getElementById('view-atlas').classList.toggle('hidden', tab !== 'atlas');
+      document.getElementById('view-story').classList.toggle('hidden', tab !== 'story');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.className = active
+          ? 'tab-btn pixel-btn px-3 py-1.5 text-xs sm:text-sm font-semibold border-cyan-400 bg-cyan-950/50 text-cyan-200'
+          : 'tab-btn pixel-btn px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-300';
+      });
+      if (tab === 'atlas') renderAtlas();
+      if (tab === 'story') renderStory();
+      if (tab === 'lab') setTimeout(resizeBench, 50);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateStats();
+      renderSystemFilters();
+      renderOrganGrid();
+      renderSideList();
+      renderMissionList();
+      renderInfoPanel();
+      updateVitals();
+      resizeBench();
+      requestAnimationFrame(drawBench);
+
+      window.addEventListener('resize', resizeBench);
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => { SFX.blip(); switchTab(b.dataset.tab); });
+
+      // Side tabs
+      document.getElementById('side-tab-organs').onclick = () => { ui.sideTab = 'organs'; renderSideList(); };
+      document.getElementById('side-tab-combos').onclick = () => { ui.sideTab = 'combos'; renderSideList(); };
+
+      // Search
+      document.getElementById('organ-search').addEventListener('input', e => {
+        ui.search = e.target.value;
+        renderOrganGrid();
+        renderSideList();
+      });
+
+      // Mission filters
+      document.querySelectorAll('.mfilter-btn').forEach(btn => {
+        btn.onclick = () => {
+          ui.missionFilter = btn.dataset.mfilter;
+          document.querySelectorAll('.mfilter-btn').forEach(b => {
+            b.className = 'mfilter-btn pixel-btn text-[10px] px-1.5 py-0.5 text-slate-300';
+          });
+          btn.classList.add('border-amber-400', 'text-amber-200', 'bg-amber-950/40');
+          renderMissionList();
+        };
+      });
+
+      // Clear hint
+      document.getElementById('btn-clear-hint').onclick = () => {
+        ui.activeMissionId = null;
+        document.getElementById('active-mission-banner').classList.add('hidden');
+        renderOrganGrid();
+        renderMissionList();
+      };
+
+      // Drag & Drop on Bench
+      const dz = document.getElementById('bench-dropzone');
+      dz.addEventListener('dragover', e => e.preventDefault());
+      dz.addEventListener('drop', e => {
+        e.preventDefault();
+        const id = e.dataTransfer.getData('text/plain');
+        if (id) addOrganToBench(id);
+      });
+
+      // Medical Actions
+      document.querySelectorAll('.action-btn').forEach(b => {
+        b.onclick = () => handleMedicalAction(b.dataset.action);
+      });
+
+      // Add selected / Replay cutscene
+      document.getElementById('btn-add-selected').onclick = () => addOrganToBench(ui.selectedOrganId);
+      document.getElementById('btn-replay-cutscene').onclick = () => { if (ui.lastMission) playCutscene(ui.lastMission); };
+
+      // Cutscene Skip
+      document.getElementById('btn-skip-cutscene').onclick = closeCutscene;
+      document.addEventListener('keydown', e => {
+        if ((e.key === 'Escape' || e.key === ' ') && !document.getElementById('cutscene-overlay').classList.contains('hidden')) {
+          e.preventDefault();
+          closeCutscene();
+        }
+      });
+
+      // Sound Toggle
+      const sndBtn = document.getElementById('btn-sound');
+      const syncSnd = () => { sndBtn.textContent = state.soundOn ? '🔊 8-bit' : '🔇 Tắt'; };
+      syncSnd();
+      sndBtn.onclick = () => { state.soundOn = !state.soundOn; saveState(); syncSnd(); if (state.soundOn) SFX.blip(); };
+
+      // Reset Modal
+      document.getElementById('btn-reset').onclick = () => document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('btn-cancel-reset').onclick = () => document.getElementById('confirm-modal').classList.add('hidden');
+      document.getElementById('btn-confirm-reset').onclick = () => {
+        localStorage.removeItem(SAVE_KEY);
+        location.reload();
+      };
+
+      // Gemini Drawer
+      document.getElementById('btn-open-gemini').onclick = () => {
+        document.getElementById('gemini-drawer').classList.remove('hidden');
+        SFX.blip();
+      };
+      document.getElementById('btn-close-gemini').onclick = () => document.getElementById('gemini-drawer').classList.add('hidden');
+      document.getElementById('gemini-form').onsubmit = e => {
+        e.preventDefault();
+        const inp = document.getElementById('gemini-input');
+        const q = inp.value.trim();
+        if (!q) return;
+        inp.value = '';
+        askGemini(q);
+      };
+
+      // Quiz Modal
+      document.getElementById('btn-start-quiz').onclick = startQuiz;
+      document.getElementById('btn-close-quiz').onclick = () => document.getElementById('quiz-modal').classList.add('hidden');
+      document.getElementById('btn-next-quiz').onclick = nextQuizQuestion;
+    });
+  </script>
+</body>
+</html>
